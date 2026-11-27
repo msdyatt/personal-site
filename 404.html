@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found: Sam Dyatt</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 100'%3E%3Cpath d='M8 2h48l22 22v68a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6z' fill='%23121212'/%3E%3Cg fill='%23d4a94a'%3E%3Crect x='12' y='8' width='7' height='15' rx='1'/%3E%3Crect x='22' y='8' width='7' height='15' rx='1'/%3E%3Crect x='32' y='8' width='7' height='15' rx='1'/%3E%3Crect x='42' y='8' width='7' height='15' rx='1'/%3E%3C/g%3E%3Ctext x='38' y='76' text-anchor='middle' font-family='Arial' font-weight='700' font-size='34' fill='%23fafaf8'%3Esd%3C/text%3E%3Ccircle cx='64' cy='70' r='6' fill='%23ff5a1f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+  body { background: #0f0c0a; color: #f1efe9 }
+  .lost { min-height: 100svh; display: grid; place-items: center; text-align: center; padding: 60px 16px; position: relative; overflow: hidden }
+  .lost::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle 240px at var(--x, 50%) var(--y, 40%), rgba(255, 214, 130, .14), transparent 70%) }
+  .lost > div { position: relative; max-width: 560px }
+  .card { width: 96px; margin: 0 auto 26px; transform: rotate(-8deg); filter: drop-shadow(0 18px 18px rgba(0,0,0,.6)) }
+  .lost h1 { font-size: clamp(2.4rem, 7vw, 4.4rem); letter-spacing: -.04em; margin-bottom: 14px }
+  .lost p { color: #c9c4b8; font-size: 1.1rem; margin-bottom: 26px }
+  .lost code { color: #ff9e64 }
+  .lost .btn { background: #f1efe9; color: #121212; border-color: #f1efe9 }
+</style>
+</head>
+<body>
+<main class="lost"><div>
+  <svg class="card" viewBox="0 0 80 100" aria-hidden="true"><path d="M8 2h48l22 22v68a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6z" fill="#1c1c20"/><g fill="#c9a24a"><rect x="12" y="6" width="7" height="16" rx="1"/><rect x="22" y="6" width="7" height="16" rx="1"/><rect x="32" y="6" width="7" height="16" rx="1"/><rect x="42" y="6" width="7" height="16" rx="1"/></g><rect x="8" y="34" width="64" height="56" rx="3" fill="#fafaf8"/><text x="40" y="58" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="13" fill="#121212">ERR</text><text x="40" y="76" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="18" fill="#ff5a1f">404</text></svg>
+  <h1>That file isn't on this card.</h1>
+  <p>The page you wanted moved, never existed, or got corrupted somewhere between here and there. Try <code>cd ~</code>, which is a fancy way of saying:</p>
+  <a class="btn" href="/">Take me home</a>
+</div></main>
+<script>
+  const m = document.querySelector('.lost');
+  m.addEventListener('pointermove', (e) => { m.style.setProperty('--x', e.clientX + 'px'); m.style.setProperty('--y', e.clientY + 'px') });
+</script>
+</body>
+</html>

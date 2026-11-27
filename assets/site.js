@@ -1,0 +1,557 @@
+// samdyatt.com: the desk, the lamp, the seasonal Tinsel pile and a terminal. No dependencies.
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const touch = matchMedia('(hover: none)').matches;
+  const narrow = () => innerWidth <= 760;
+  const CAL = 'https://cal.com/sam.dyatt';
+  const SVG = 'http://www.w3.org/2000/svg';
+
+  /* ---------- header ---------- */
+  const header = $('.site-header'), hero = $('.desk-hero'), desk = $('#desk'), scroller = $('#desk-scroll');
+  if (header && hero && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => header.classList.toggle('stuck', !e.isIntersecting), { rootMargin: '-72px 0px 0px 0px' }).observe(hero);
+  }
+  const menuBtn = $('.menu-btn'), links = $('.nav-links');
+  menuBtn?.addEventListener('click', () => menuBtn.setAttribute('aria-expanded', String(links.classList.toggle('open'))));
+  links?.addEventListener('click', (e) => { if (e.target.closest('a')) { links.classList.remove('open'); menuBtn?.setAttribute('aria-expanded', 'false') } });
+  const mmPx = () => desk ? desk.offsetWidth / (narrow() ? 333 : 840) : 1;
+
+  /* ---------- the laptop clock ---------- */
+  const tick = () => $$('[data-clock]').forEach((c) => (c.textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })));
+  tick(); setInterval(tick, 30000);
+
+  /* ---------- phones: start the desk centred on the laptop ---------- */
+  const centreDesk = () => {};
+  centreDesk();
+  addEventListener('resize', centreDesk);
+
+  /* ---------- desk lamp ---------- */
+  const lightSwitch = $('#lightswitch');
+  const setLamp = (xmm, ymm) => { const k = mmPx(); desk.style.setProperty('--x', xmm * k + 'px'); desk.style.setProperty('--y', ymm * k + 'px') };
+  const setLit = (on) => {
+    hero?.classList.toggle('lit', on);
+    document.documentElement.classList.toggle('lights-on', on);
+    lightSwitch?.setAttribute('aria-pressed', String(on));
+    lightSwitch?.setAttribute('aria-label', on ? 'Turn the desk lights off' : 'Turn the desk lights on');
+    return on;
+  };
+  const moveLamp = (e) => {
+    const r = desk.getBoundingClientRect();
+    desk.style.setProperty('--x', (e.clientX - r.left) + 'px');
+    desk.style.setProperty('--y', (e.clientY - r.top) + 'px');
+  };
+  hero?.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || (e.buttons && !hero.classList.contains('lit'))) moveLamp(e) });
+  desk?.addEventListener('pointerdown', (e) => { if (!hero.classList.contains('lit')) moveLamp(e) });
+  let noteT;
+  const showSwitchNote = (on) => { const n = $('.switch-note'); if (!n) return; n.textContent = on ? 'lights on' : (touch ? 'lamp on. drag to look around' : 'lamp on. move your mouse'); n.classList.add('show'); clearTimeout(noteT); noteT = setTimeout(() => n.classList.remove('show'), 2200) };
+  lightSwitch?.addEventListener('click', () => {
+    const on = setLit(!hero.classList.contains('lit'));
+    if (!on) setLamp(narrow() ? 166 : 700, narrow() ? 640 : 300);
+    showSwitchNote(on);
+  });
+  setLamp(700, 300);
+  // lights start on, unless the visitor's device is in dark mode
+  setLit(reduce || !matchMedia('(prefers-color-scheme: dark)').matches);
+
+  /* ---------- seeded randomness, so the pile looks the same every visit ---------- */
+  const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296 };
+  const el = (tag, attrs = {}, parent) => { const n = document.createElementNS(SVG, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent?.append(n); return n };
+  const gauss = (r) => (r() + r() + r() - 1.5) / 1.5;
+
+  /* ---------- MacBook Neo keyboard: US layout, 14.5 key units wide ---------- */
+  const keysHost = $('#keys');
+  if (keysHost) {
+    const U = 10, G = .8, rows = [
+      [['esc', 1.5, 'sm'], ...Array.from({ length: 12 }, () => ['', 1]), ['', 1]],
+      [['~', 1], ['1', 1], ['2', 1], ['3', 1], ['4', 1], ['5', 1], ['6', 1], ['7', 1], ['8', 1], ['9', 1], ['0', 1], ['-', 1], ['=', 1], ['delete', 1.5, 'sm']],
+      [['tab', 1.5, 'sm'], ...'QWERTYUIOP[]'.split('').map((c) => [c, 1]), ['\\', 1]],
+      [['caps lock', 1.8, 'sm'], ...'ASDFGHJKL;\''.split('').map((c) => [c, 1]), ['return', 1.7, 'sm']],
+      [['shift', 2.3, 'sm'], ...'ZXCVBNM,./'.split('').map((c) => [c, 1]), ['shift', 2.2, 'sm']],
+      [['fn', 1, 'sm'], ['control', 1, 'sm'], ['option', 1, 'sm'], ['command', 1.25, 'sm'], ['', 5], ['command', 1.25, 'sm'], ['option', 1, 'sm'], ['◀', 1, 'sm'], ['arrows', 1], ['▶', 1, 'sm']]
+    ];
+    const svg = el('svg', { viewBox: `0 0 ${14.5 * U} ${6 * U}`, preserveAspectRatio: 'none' });
+    const keyId = (label, ri, i) => label === '' ? (ri === 5 ? 'space' : ri === 0 && i === 13 ? 'power' : 'f' + i) : label === '◀' ? 'left' : label === '▶' ? 'right' : label.toLowerCase();
+    rows.forEach((row, ri) => {
+      let x = 0; const y = ri * U;
+      row.forEach(([label, w, cls], i) => {
+        const g = el('g', { class: 'key', 'data-key': label === 'arrows' ? 'updown' : keyId(label, ri, i) }, svg);
+        if (label === 'arrows') {
+          el('rect', { class: 'k', x: x + G / 2, y: y + G / 2, width: w * U - G, height: U / 2 - G * .75, rx: 1.1 }, g);
+          el('rect', { class: 'k', x: x + G / 2, y: y + U / 2 + G / 4, width: w * U - G, height: U / 2 - G * .75, rx: 1.1 }, g);
+          el('text', { class: 'kl sm', x: x + U / 2, y: y + U / 4 }, g).textContent = '▲';
+          el('text', { class: 'kl sm', x: x + U / 2, y: y + U * .75 }, g).textContent = '▼';
+        } else {
+          const half = (label === '◀' || label === '▶');
+          el('rect', { class: 'k', x: x + G / 2, y: y + (half ? U / 2 + G / 4 : G / 2), width: w * U - G, height: half ? U / 2 - G * .75 : U - G, rx: 1.1 }, g);
+          if (label) {
+            const t = el('text', { class: 'kl' + (cls ? ' ' + cls : ''), x: cls ? x + 1.8 : x + (w * U) / 2, y: half ? y + U * .75 : (cls ? y + U - 2.4 : y + U / 2) }, g);
+            if (cls) t.setAttribute('style', half ? '' : 'text-anchor:start');
+            t.textContent = label;
+          }
+        }
+        x += w * U;
+      });
+    });
+    keysHost.append(svg);
+    svg.addEventListener('click', (e) => { const g = e.target.closest('.key'); if (g) pressKey(g.dataset.key, g) });
+  }
+
+
+  /* ---------- the Tinsel pile ---------- */
+  const COLORS = ['#ff4b3e', '#ffb703', '#2ec46d', '#3a86ff', '#ff5fa2', '#ff7b00'];
+  const drawLights = (svg) => {
+    const r = rng(42), pts = [];
+    // a loose coil that wanders: three-and-a-bit loops with drifting radius
+    for (let t = 0; t <= Math.PI * 2 * 3.2; t += .12) {
+      const cx = 100 + 9 * Math.sin(t * .45), cy = 92 + 7 * Math.cos(t * .6);
+      const rad = 58 + 13 * Math.sin(1.7 * t + 1) + 6 * Math.sin(4.3 * t);
+      pts.push([cx + rad * Math.cos(t), cy + rad * .82 * Math.sin(t)]);
+    }
+    const lead = [[6, 176], [20, 162], [34, 150], [pts[0][0], pts[0][1]]];
+    const tail = [[pts.at(-1)[0] + 14, pts.at(-1)[1] - 6], [192, 30], [198, 14]];
+    const all = [...lead.slice(0, -1), ...pts, ...tail];
+    let d = `M${all[0][0]} ${all[0][1]}`;
+    for (let i = 1; i < all.length - 1; i++) { const [x0, y0] = all[i], [x1, y1] = all[i + 1]; d += ` Q${x0} ${y0} ${(x0 + x1) / 2} ${(y0 + y1) / 2}` }
+    el('path', { d, fill: 'none', stroke: '#1d2617', 'stroke-width': 2.1, 'stroke-linecap': 'round' }, svg);
+    el('path', { d, fill: 'none', stroke: '#46573a', 'stroke-width': .6, 'stroke-linecap': 'round', transform: 'translate(-.4 -.4)' }, svg);
+    // plug at the loose end (Tinsel has plugs too)
+    const plug = el('g', { transform: 'translate(6 176) rotate(-40)' }, svg);
+    el('rect', { x: -5, y: -3, width: 10, height: 13, rx: 2, fill: '#20281b' }, plug);
+    el('rect', { x: -3, y: -8, width: 1.6, height: 6, fill: '#c9cdd2' }, plug); el('rect', { x: 1.4, y: -8, width: 1.6, height: 6, fill: '#c9cdd2' }, plug);
+    // bulbs along the coil, alternating sides, a little crooked
+    const bulbs = el('g', {}, svg);
+    let acc = 0, side = 1, n = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+      acc += Math.hypot(x1 - x0, y1 - y0);
+      if (acc < 13) continue;
+      acc = 0; side *= -1; n++;
+      const ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI + 90 * side + (r() - .5) * 50;
+      const c = COLORS[n % COLORS.length];
+      const g = el('g', { transform: `translate(${x1} ${y1}) rotate(${ang})` }, bulbs);
+      el('rect', { x: -2.3, y: 0, width: 4.6, height: 5, rx: 1, fill: '#24301d' }, g);
+      el('path', { d: 'M-2.6 4.6 C -4.2 8, -4 13.6, 0 15.6 C 4 13.6, 4.2 8, 2.6 4.6 Z', fill: c, 'fill-opacity': .82, stroke: 'rgba(0,0,0,.25)', 'stroke-width': .3, class: 'bulb' }, g);
+      el('path', { d: 'M-1.4 6.5 C -2.2 9, -2 11.5, -.6 13', fill: 'none', stroke: 'rgba(255,255,255,.55)', 'stroke-width': .7, 'stroke-linecap': 'round' }, g);
+    }
+  };
+  const LEAF = 'M0 -1 L.18 -.55 L.55 -.72 L.45 -.32 L.95 -.22 L.6 .05 L.72 .38 L.3 .25 L.08 .55 L.04 1 L-.04 1 L-.08 .55 L-.3 .25 L-.72 .38 L-.6 .05 L-.95 -.22 L-.45 -.32 L-.55 -.72 L-.18 -.55 Z';
+  const drawLeaves = (svg) => {
+    const r = rng(7), cols = ['#c2410c', '#ea580c', '#d97706', '#b91c1c', '#a16207', '#9a3412', '#ca8a04', '#7c2d12'];
+    for (let i = 0; i < 30; i++) {
+      const x = 100 + gauss(r) * 52, y = 90 + gauss(r) * 40, s = 26 + r() * 16, rot = r() * 360, c = cols[Math.floor(r() * cols.length)];
+      const g = el('g', { class: 'leaf' }, el('g', { transform: `translate(${x} ${y}) rotate(${rot}) scale(${s})` }, svg));
+      g.style.setProperty('--dx', ((r() - .5) * 3).toFixed(2) + 'px'); g.style.setProperty('--dy', ((r() - .5) * 2.4).toFixed(2) + 'px'); g.style.setProperty('--dr', ((r() - .5) * 120).toFixed(0) + 'deg');
+      el('path', { d: LEAF, fill: c, stroke: 'rgba(0,0,0,.25)', 'stroke-width': .03 }, g);
+      el('path', { d: 'M0 1 L0 -.9 M0 .2 L.6 -.15 M0 .2 L-.6 -.15 M0 .45 L.45 .3 M0 .45 L-.45 .3', stroke: 'rgba(255,220,160,.45)', 'stroke-width': .035, fill: 'none' }, g);
+    }
+  };
+  const drawRain = (svg) => {
+    const r = rng(3), defs = el('defs', {}, svg), lg = el('radialGradient', { id: 'drop', cx: '.35', cy: '.3' }, defs);
+    el('stop', { offset: 0, 'stop-color': 'rgba(255,255,255,.9)' }, lg); el('stop', { offset: .35, 'stop-color': 'rgba(190,215,235,.35)' }, lg); el('stop', { offset: 1, 'stop-color': 'rgba(60,90,120,.35)' }, lg);
+    for (let i = 0; i < 38; i++) { const x = 100 + gauss(r) * 70, y = 92 + gauss(r) * 55, s = 2 + r() * 5; el('ellipse', { cx: x, cy: y, rx: s, ry: s * (.8 + r() * .3), fill: 'url(#drop)', stroke: 'rgba(40,60,80,.25)', 'stroke-width': .4 }, svg) }
+    const boat = el('g', { transform: 'translate(96 96) rotate(-12)' }, svg);
+    el('path', { d: 'M-40 0 L40 0 L28 16 L-28 16 Z', fill: '#f4efe4', stroke: '#c9c0ad', 'stroke-width': .8 }, boat);
+    el('path', { d: 'M-18 0 L0 -30 L18 0 Z', fill: '#fbf7ee', stroke: '#c9c0ad', 'stroke-width': .8 }, boat);
+    el('path', { d: 'M0 -30 L0 0', stroke: '#d8cfbc', 'stroke-width': .6 }, boat);
+  };
+  const drawBall = (svg) => {
+    const g = el('g', { transform: 'translate(100 90) scale(1.4)' }, svg), cols = ['#ef4444', '#fafafa', '#3b82f6', '#fafafa', '#facc15', '#fafafa'];
+    for (let i = 0; i < 6; i++) { const a0 = i * 60 * Math.PI / 180, a1 = (i + 1) * 60 * Math.PI / 180; el('path', { d: `M0 0 L${50 * Math.cos(a0)} ${50 * Math.sin(a0)} A50 50 0 0 1 ${50 * Math.cos(a1)} ${50 * Math.sin(a1)} Z`, fill: cols[i] }, g) }
+    el('circle', { r: 9, fill: '#fafafa', stroke: 'rgba(0,0,0,.12)' }, g);
+    el('circle', { r: 50, fill: 'none', stroke: 'rgba(0,0,0,.15)', 'stroke-width': 1 }, g);
+    el('ellipse', { cx: -18, cy: -22, rx: 16, ry: 8, fill: 'rgba(255,255,255,.45)', transform: 'rotate(-35 -18 -22)' }, g);
+  };
+  const SEASONS = {
+    winter: ['lights', drawLights, 'Holiday lights for your Mac: bulbs along the menu bar and Dock, snow that settles on your windows, and lights that dance to your music. These ones are still unplugged.'],
+    fall: ['leaves', drawLeaves, 'Tinsel is a holiday app, so this time of year the desk gets a pile of leaves instead. Click the pile again to kick it.'],
+    spring: ['rain', drawRain, 'Too early for holiday lights, so the desk is catching rain. Tinsel\'s weather mode does something similar on your Mac.'],
+    summer: ['ball', drawBall, 'No holiday lights in July. Have a beach ball instead. Click it.']
+  };
+  const seasonFor = (d) => { const m = d.getMonth(); return m >= 10 || m === 0 ? 'winter' : m <= 4 ? 'spring' : m <= 7 ? 'summer' : 'fall' };
+  const pile = $('#seasonal');
+  let season;
+  const setSeason = (name) => {
+    if (!pile || !SEASONS[name]) return false;
+    season = name;
+    const [cls, draw] = SEASONS[name];
+    pile.className = 'o seasonal ' + cls;
+    $('svg', pile)?.remove();
+    const svg = el('svg', { viewBox: '0 0 200 180', 'aria-hidden': 'true' });
+    draw(svg); pile.append(svg);
+    return true;
+  };
+  const qs = new URLSearchParams(location.search).get('season');
+  setSeason(SEASONS[qs] ? qs : seasonFor(new Date()));
+
+  /* ---------- desk objects ---------- */
+  const facts = [
+    ['20', 'Natural 20: I taught device repair to people outside the US.'],
+    ['17', 'I spent seven years at iFixit.'],
+    ['14', 'I 3D-print miniatures for my D&D table.'],
+    ['11', 'I wrote a D&D adventure called "A Most Potent Brew".'],
+    ['19', 'I made an interactive fiction game, The Institute of Hidden Research.'],
+    ['16', 'I built a game that asks whether a photo shows hot dogs or legs.'],
+    ['12', 'I hold two Apple certifications.'],
+    ['9', 'This website has a terminal. Press ~ to open it.']
+  ];
+  const roll = () => {
+    const [n, f] = facts[Math.floor(Math.random() * facts.length)];
+    $$('.d20n').forEach((t) => (t.textContent = n));
+    const d = $('.o.d20');
+    if (d && !reduce && d.animate) {
+      const k = mmPx(), cs = getComputedStyle(d);
+      const ph = narrow(), xv = ph ? '--px' : '--x', yv = ph ? '--py' : '--y';
+      const x0 = parseFloat(cs.getPropertyValue(xv)) || 196, y0 = parseFloat(cs.getPropertyValue(yv)) || 330;
+      const box = ph ? [150, 300, 660, 712] : [150, 238, 300, 420];
+      const x1 = Math.min(box[1], Math.max(box[0], x0 + (Math.random() - .5) * 120)), y1 = Math.min(box[3], Math.max(box[2], y0 + (Math.random() - .5) * 90));
+      const dx = (x1 - x0) * k, dy = (y1 - y0) * k, spin = 540 + Math.random() * 540, r0 = parseFloat(cs.getPropertyValue(ph ? '--pr' : '--r')) || 0;
+      d.animate([
+        { transform: `translate(0,0) rotate(${r0}deg) scale(1)` },
+        { transform: `translate(${dx * .35}px, ${dy * .35 - 18}px) rotate(${r0 + spin * .45}deg) scale(1.18)`, offset: .3 },
+        { transform: `translate(${dx * .7}px, ${dy * .7}px) rotate(${r0 + spin * .8}deg) scale(1)`, offset: .58 },
+        { transform: `translate(${dx * .88}px, ${dy * .88 - 6}px) rotate(${r0 + spin * .94}deg) scale(1.06)`, offset: .78 },
+        { transform: `translate(${dx}px, ${dy}px) rotate(${r0 + spin}deg) scale(1)` }
+      ], { duration: 1100, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => {
+        const rr = Math.round(Math.random() * 60 - 30) + 'deg';
+        d.style.setProperty(xv, x1.toFixed(1)); d.style.setProperty(yv, y1.toFixed(1)); d.style.setProperty(ph ? '--pr' : '--r', rr);
+      };
+    }
+    return `You rolled a ${n}. ${f}`;
+  };
+  const K = {
+    guide: ['App · iPhone Duo', 'The Guide to Everything', 'Wikipedia, retold by someone with opinions. Built in Swift for the two screens of the iPhone Duo, and it runs on any iPhone. Free on the App Store.', ['Get it on the App Store ↗', 'https://apps.apple.com/app/id6820850006']],
+    veritas: ['Web + iPhone', 'Veritas Village', 'The portal that runs our homeschool co-op: enrollment, Stripe dues, e-signatures, messages, teaching shifts and push notifications.', ['veritasvillage.org ↗', 'https://veritasvillage.org']],
+    tools: ['Skills', 'Tools of the trade', 'Microsoft 365, Entra ID, Intune, Apple Business Manager, Jamf, PowerShell, Python, SQL, Swift, React, Supabase, Cloudflare and Stripe.', ['See my experience ↓', '#experience']],
+    sd: ['Storage · 15+ years', 'SAM DYATT', 'Seven years at iFixit, then IT for the Better Business Bureau, AMBA, Easy Tiger and Innovative Computing Systems, where I support 65+ law firms.', ['Read the whole card ↓', '#experience']],
+    mini: ['Interests', 'A wizard I printed', 'I run tabletop games, write adventures and 3D-print the miniatures. She has better stats than I do.', null],
+    hire: ['Work with me', "Let's talk", 'Apps, AI workshops, or IT help for small teams. The first 20-minute call is free.', ['Book a call ↗', CAL]],
+    note: ['A note on the desk', 'psst', 'This site has a terminal. Press ~ on your keyboard, or tap the >_ button up top, then type help.', null]
+  };
+  const info = $('.info');
+  const showInfo = (s, h, p, link) => {
+    if (!info) return;
+    $('small', info).textContent = s; $('h3', info).textContent = h; $('p', info).textContent = p;
+    const a = $('a', info);
+    if (link) { a.textContent = link[0]; a.href = link[1]; a.target = link[1].startsWith('http') ? '_blank' : ''; a.rel = 'noopener'; a.hidden = false } else a.hidden = true;
+    info.classList.add('show');
+  };
+  const activate = (o) => {
+    const k = o.dataset.k;
+    if (k === 'dice') return showInfo('d20', 'Roll for a fact', roll(), null);
+    if (k === 'guide') return openGuide();
+    if (k === 'note') openTerm();
+    if (k === 'sd') o.classList.toggle('eject');
+    if (k === 'tinsel') {
+      const shown = info.classList.contains('show') && $('h3', info).textContent === 'Tinsel';
+      if (shown) {
+                if (season === 'fall') o.classList.toggle('scatter');
+        if (season === 'summer') { o.classList.remove('bounce'); void o.offsetWidth; o.classList.add('bounce') }
+      }
+      return showInfo('App · Mac', 'Tinsel', SEASONS[season][2], ['gettinsel.app ↗', 'https://gettinsel.app']);
+    }
+    showInfo(...K[k]);
+  };
+  $$('[data-k]').forEach((o) => {
+    o.addEventListener('click', () => activate(o));
+    if (o.tagName !== 'BUTTON') o.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(o) } });
+  });
+  $('.info .x')?.addEventListener('click', () => info.classList.remove('show'));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') info?.classList.remove('show') });
+
+  /* ---------- the laptop's desktop: windows, icons and tinsel.app ---------- */
+  const heroWin = $('#herowin'), resumeWin = $('#resumewin'), disp = $('#display');
+  const closeWin = (w) => { w.classList.add('min'); setTimeout(() => { if (w === resumeWin) w.hidden = true }, 320) };
+  const openWin = (w) => { w.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => w.classList.remove('min'))) };
+  $$('.window .tl').forEach((b) => b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const w = b.closest('.window');
+    if (b.dataset.win === 'zoom') w.classList.toggle('zoom'); else closeWin(w);
+  }));
+  const buildXmas = () => {
+    const host = $('.xmas-lights'); if (!host || host.firstChild) return;
+    const svg = el('svg', { viewBox: '0 0 300 14', preserveAspectRatio: 'none' }), cols = ['#ff4b3e', '#ffb703', '#2ec46d', '#3a86ff', '#ff5fa2'];
+    el('path', { d: 'M0 2 ' + Array.from({ length: 20 }, (_, i) => `Q${i * 15 + 7.5} 7 ${(i + 1) * 15} 2`).join(' '), fill: 'none', stroke: '#1d2617', 'stroke-width': .8 }, svg);
+    for (let i = 0; i < 20; i++) { const c = cols[i % 5], b = el('ellipse', { class: 'xb', cx: i * 15 + 7.5, cy: 7.5, rx: 1.8, ry: 3, fill: c }, svg); b.style.filter = `drop-shadow(0 0 2px ${c})`; b.style.animationDelay = (i % 4) * .4 + 's' }
+    host.append(svg);
+    const snow = $('.xmas-snow');
+    for (let i = 0; i < 40; i++) { const f = document.createElement('i'); f.style.left = Math.random() * 100 + '%'; f.style.animationDuration = 4 + Math.random() * 5 + 's'; f.style.animationDelay = -Math.random() * 8 + 's'; f.style.setProperty('--drift', (Math.random() * 30 - 15) + 'px'); const sz = 2 + Math.random() * 3; f.style.width = f.style.height = sz + 'px'; snow.append(f) }
+  };
+  const setXmas = (on) => { buildXmas(); disp?.classList.toggle('xmas-on', on); $('[data-open="tinsel"]')?.classList.toggle('sel', on); return on };
+  $$('.desk-icons .icon').forEach((ic) => ic.addEventListener('click', () => {
+    const what = ic.dataset.open;
+    if (what === 'hero') openWin(heroWin);
+    if (what === 'resume') { loadResume(); openWin(resumeWin) }
+    if (what === 'tinsel') setXmas(!disp.classList.contains('xmas-on'));
+  }));
+
+  /* ---------- on-screen effects ---------- */
+  const fx = $('#fx'), keycast = $('#keycast');
+  let fxTimer;
+  const clearFx = () => { clearTimeout(fxTimer); if (fx) fx.innerHTML = '' };
+  const showFx = (node, ms = 5000) => { clearFx(); fx.append(node); node.addEventListener('click', clearFx); if (ms) fxTimer = setTimeout(clearFx, ms) };
+  const h = (html) => { const t = document.createElement('div'); t.innerHTML = html.trim(); return t.firstChild };
+  const FX = {
+    bees: () => showFx(h('<div class="gif-wrap"><img class="gif" src="https://i.giphy.com/media/p9K80E4y9LMGY/giphy.gif" alt="Oprah shouting BEES while bees fly everywhere"><small>via GIPHY</small></div>'), 6000),
+    panic: () => showFx(h('<div class="panic">DON\'T<br>PANIC</div>'), 2600),
+    quit: () => showFx(h('<div class="quit">It\'s now safe to turn off<br>your computer.</div>'), 2600),
+    toast: (msg) => showFx(h(`<div class="toast">${msg}</div>`), 2200),
+    matrix: () => {
+      const c = document.createElement('canvas'); showFx(c, 6000);
+      const r = c.getBoundingClientRect(); c.width = r.width; c.height = r.height;
+      const ctx = c.getContext('2d'), cols = Math.floor(c.width / 10), drops = Array(cols).fill(0).map(() => Math.random() * -40);
+      const step = () => { if (!c.isConnected) return; ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(0, 0, c.width, c.height); ctx.fillStyle = '#4dff88'; ctx.font = '10px monospace';
+        drops.forEach((y, i) => { ctx.fillText('01SAMDYATT'[Math.floor(Math.random() * 10)], i * 10, y * 10); drops[i] = y * 10 > c.height && Math.random() > .97 ? 0 : y + 1 }); requestAnimationFrame(step) };
+      step();
+    },
+    flip: () => disp.classList.toggle('flipped'),
+    shake: () => { heroWin.classList.remove('shake'); void heroWin.offsetWidth; heroWin.classList.add('shake') }
+  };
+  const castKey = (k) => { if (!keycast) return; const sp = document.createElement('span'); sp.textContent = k.length > 1 ? k : k.toUpperCase(); keycast.append(sp); setTimeout(() => sp.remove(), 1200); while (keycast.children.length > 4) keycast.firstChild.remove() };
+  const KEYS = {
+    '~': () => openTerm(), b: FX.bees, p: FX.panic, q: FX.quit, m: FX.matrix, f: FX.flip, space: FX.shake,
+    d: () => { showInfo('d20', 'Roll for a fact', roll(), null) }, l: () => lightSwitch.click(), t: () => setXmas(!disp.classList.contains('xmas-on')),
+    h: () => openWin(heroWin), r: () => { loadResume(); openWin(resumeWin) }, g: () => openGuide(), esc: () => { clearFx(); closeTerm() },
+    w: () => FX.toast('hi. this keyboard works. try b, m, p, q, f.'), s: () => setSeason(['winter', 'spring', 'summer', 'fall'][(['winter', 'spring', 'summer', 'fall'].indexOf(season) + 1) % 4])
+  };
+  function pressKey(k, g) {
+    if (g) { g.classList.add('down'); setTimeout(() => g.classList.remove('down'), 140) }
+    castKey(k === 'space' ? 'space' : k);
+    KEYS[k]?.();
+  }
+
+  /* ---------- AirDrop the résumé ---------- */
+  const airdrop = $('#airdrop'), adDevice = $('#ad-device');
+  const frame = $('.doc-frame');
+  const loadResume = () => { if (frame && !frame.src) frame.src = frame.dataset.src };
+  $('#share')?.addEventListener('click', () => { airdrop.hidden = false; airdrop.classList.remove('sending', 'sent'); $('.ad-status').textContent = 'Tap to receive' });
+  $('#ad-cancel')?.addEventListener('click', () => (airdrop.hidden = true));
+  adDevice?.addEventListener('click', () => {
+    if (airdrop.classList.contains('sending')) return;
+    airdrop.classList.add('sending'); $('.ad-status').textContent = 'Sending…';
+    setTimeout(() => {
+      airdrop.classList.add('sent'); $('.ad-status').textContent = 'Received';
+      const a = document.createElement('a'); a.href = '/sam-dyatt-resume.pdf'; a.download = 'sam-dyatt-resume.pdf'; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => (airdrop.hidden = true), 1400);
+    }, 1350);
+  });
+
+  /* ---------- the rave (↑ ↑ ↓ ↓ ← → ← → B A) ---------- */
+  const raveLayer = document.createElement('div'); raveLayer.className = 'rave-layer'; raveLayer.setAttribute('aria-hidden', 'true'); desk?.append(raveLayer);
+  let raveT, wasLit;
+  const rave = () => {
+    if (hero.classList.contains('rave')) return 'already raving.';
+    wasLit = hero.classList.contains('lit');
+    if (season !== 'winter') setSeason('winter');
+    setLit(false); setXmas(true); hero.classList.add('rave');
+    if (!reduce) hero.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    clearTimeout(raveT); raveT = setTimeout(() => { hero.classList.remove('rave'); setLit(wasLit) }, 12000);
+    return 'untz untz untz.';
+  };
+  const konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+  let kpos = 0;
+  addEventListener('keydown', (e) => {
+    if (/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    kpos = k === konami[kpos] ? kpos + 1 : (k === konami[0] ? 1 : 0);
+    if (kpos === konami.length) { kpos = 0; rave() }
+  });
+
+  /* ---------- the Duo: a foldable, readable Guide ---------- */
+  const duoModal = $('#duomodal'), duo3d = $('#duo3d');
+  const ENTRIES = {
+    octopus: { crumb: 'Octopus', title: 'The puzzling plurality of octopuses', bg: '#14a89a', img: '/work/guide-photo-octopus.jpg', credit: 'Image: albert kok · CC BY-SA 3.0',
+      hat: 'This article is about the order of cephalopod. For other uses, see <a data-miss>Octopus (disambiguation)</a>.',
+      text: 'The octopus, arriving in English from the <a data-miss>Ancient Greek</a>, presents a linguistic conundrum nearly as complex as its own physiology. While "octopuses" enjoys the status of standard pluralisation, etymological dissenters have long diverged into "octopi" or the decidedly rarefied "octopodes". The latter, despite its Hellenic elegance, is often viewed as <a data-miss>pedantic</a>. Language authorities like H.W. Fowler have deemed "octopodes" commendable, albeit less frequented, while "octopi" remains a misunderstood relic of a Latin grammatical misstep. Thus, octopuses continue to confound not just marine biodiversity, but also English speakers with an enthusiasm for orthographic correctness.' },
+    tokyo: { crumb: 'Tokyo', title: 'An attempt at simplicity', bg: '#3bbd55', img: '/work/guide-photo-tokyo.jpg', credit: 'Image: Morio · CC BY-SA 3.0',
+      hat: 'For other uses, see <a data-miss>Tokyo (disambiguation)</a>.', maps: '35.690°N 139.692°E',
+      text: 'Tokyo, formerly known as <a data-miss>Edo</a>, has perfected the art of the grand gesture, first as a humble fishing village in the early 17th century, then a seat of shogunal power, and now as <a data-miss>Japan</a>\'s sprawling <a data-miss>capital</a>. Since its official inception as "Tokyo" on 6 September 1868, it has functioned less as a city and more as an administrative curiosity. Officially labelled the Tokyo <a data-miss>Metropolis</a>, it is a metropolitan prefecture, which is acutely aware of its identity crisis. For instance, although many insist on treating it as a singular city, from 1943, Tokyo has operated with the administrative complexity of a prefecture, featuring a Governor and Assembly who presumably enjoy the confusion this duality provides.' }
+  };
+  let gState = 'home', saved = {}, gToastT;
+  const gRender = () => {
+    let html;
+    if (gState === 'home') {
+      html = `<div class="g g-home">
+        <button class="g-pill" style="background:#3f88f2" data-go="home"><span>Guide</span></button>
+        <button class="g-pill" style="background:#22b5d2" data-go="random"><span>Random</span></button>
+        <button class="g-pill wide" style="background:#c0394f" data-go="octopus"><span>The puzzling plurality of octopuses</span></button>
+        <button class="g-pill wide" style="background:#3bbd55" data-go="tokyo"><span>An attempt at simplicity</span></button>
+        <button class="g-pill" style="background:#e8902d" data-go="saved"><span>Saved</span></button>
+        <button class="g-pill" style="background:#8a44d8" data-go="useless"><span>Useless info</span></button>
+        <p class="g-note">This is a two-entry sample of The Guide to Everything. The real app retells every article on Wikipedia. Fold the Duo to see the cover screen.</p></div>`;
+    } else {
+      const e = ENTRIES[gState];
+      html = `<div class="g" style="background:${e.bg}">
+        <div class="g-bar"><button class="g-pill" style="background:#3f88f2" data-go="home">Guide</button><button class="g-pill" style="background:#c0394f" data-go="${gState}">${e.crumb}</button><button class="g-pill" style="background:#22b5d2" data-go="${gState}">${e.title} ▾</button></div>
+        <div class="g-body"><img src="${e.img}" alt=""><p class="g-credit">${e.credit}</p><h3 class="g-title">${e.title}</h3><p class="g-hat">${e.hat}</p>${e.maps ? `<p class="g-maps"><span>▦ Open in maps</span><span>${e.maps}</span></p>` : ''}<p class="g-text">${e.text}</p></div>
+        <div class="g-fab"><button style="background:#e84393" data-act="save" class="${saved[gState] ? 'on' : ''}" aria-label="Save">♥</button><button style="background:#e8902d" data-act="random" aria-label="Random entry">⤨</button><button style="background:#14a89a" data-act="speak" aria-label="Read aloud">🔊</button><button style="background:#4b4fd8" data-act="share" aria-label="Share">⇪</button></div></div>`;
+    }
+    $$('.gview', duoModal).forEach((v) => (v.innerHTML = html));
+  };
+  const gToast = (msg) => { $$('.gview', duoModal).forEach((v) => { v.querySelector('.g-toast')?.remove(); v.firstChild.insertAdjacentHTML('beforeend', `<div class="g-toast">${msg}</div>`) }); clearTimeout(gToastT); gToastT = setTimeout(() => $$('.g-toast', duoModal).forEach((t) => t.remove()), 2200) };
+  duoModal?.addEventListener('click', (e) => {
+    if (e.target === duoModal) return closeGuide();
+    const go = e.target.closest('[data-go]')?.dataset.go, act = e.target.closest('[data-act]')?.dataset.act;
+    if (e.target.closest('[data-miss]')) return gToast('That entry lives in the full app.');
+    if (go === 'random' || act === 'random') { gState = gState === 'octopus' ? 'tokyo' : 'octopus'; window.speechSynthesis?.cancel(); return gRender() }
+    if (go === 'saved') return gToast(Object.keys(saved).length ? 'Saved: ' + Object.keys(saved).map((k) => ENTRIES[k].crumb).join(', ') : 'Nothing saved yet. Tap the heart.');
+    if (go === 'useless') return gToast('An octopus has three hearts. You have one.');
+    if (go) { gState = go; window.speechSynthesis?.cancel(); return gRender() }
+    if (act === 'save') { saved[gState] ? delete saved[gState] : (saved[gState] = 1); gRender(); return gToast(saved[gState] ? 'Saved.' : 'Removed from saved.') }
+    if (act === 'speak') { if (!('speechSynthesis' in window)) return gToast('Read-aloud needs a newer browser.'); if (speechSynthesis.speaking) return speechSynthesis.cancel(); const t = document.createElement('div'); t.innerHTML = ENTRIES[gState].text; speechSynthesis.speak(new SpeechSynthesisUtterance(t.textContent)); return gToast('Reading aloud. Tap again to stop.') }
+    if (act === 'share') { const url = 'https://guidetoeverything.app'; navigator.share ? navigator.share({ title: 'The Guide to Everything', url }).catch(() => {}) : (navigator.clipboard?.writeText(url), gToast('Link copied.')); return }
+    if (e.target.closest('.cover')) return setFold(false);
+  });
+  const setFold = (f) => { duoModal.classList.toggle('folded', f); $('#duo-fold').textContent = f ? 'Unfold' : 'Fold' };
+  $('#duo-fold')?.addEventListener('click', () => setFold(!duoModal.classList.contains('folded')));
+  $('#duo-close')?.addEventListener('click', () => closeGuide());
+  function openGuide() { gState = 'home'; gRender(); setFold(false); duoModal.hidden = false; info?.classList.remove('show'); $('#duo-fold').focus({ preventScroll: true }) }
+  function closeGuide() { duoModal.hidden = true; window.speechSynthesis?.cancel() }
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && duoModal && !duoModal.hidden) closeGuide() });
+
+  /* ---------- headline word ---------- */
+  const words = ['fix', 'teach', 'debug', 'ship', 'print', 'untangle'];
+  let wi = 0;
+  $('.swap')?.addEventListener('click', (e) => { wi = (wi + 1) % words.length; e.currentTarget.textContent = words[wi] });
+
+  /* ---------- terminal (opens on the laptop when the desk is on screen) ---------- */
+  const term = $('#term'), out = $('#term-out'), input = $('#term-input'), display = $('#display');
+  const hist = []; let hi = 0, vimTrap = false;
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const print = (html) => { out.insertAdjacentHTML('beforeend', html + '\n'); out.scrollTop = out.scrollHeight };
+  const link = (t, u) => `<a href="${u}"${u.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`;
+  const deskInView = () => { if (!display) return false; const r = display.getBoundingClientRect(); return r.bottom > 120 && r.top < innerHeight * .6 };
+  function openTerm() {
+    if (deskInView()) { if (term.parentNode !== display) display.append(term); term.classList.add('docked'); if (narrow()) centreDesk() }
+    else { if (term.parentNode !== document.body) document.body.append(term); term.classList.remove('docked') }
+    term.classList.add('open');
+    $$('[data-term]').forEach((b) => b.setAttribute('aria-expanded', 'true'));
+    setTimeout(() => input.focus({ preventScroll: true }), 50);
+  }
+  function closeTerm() { term.classList.remove('open'); $$('[data-term]').forEach((b) => b.setAttribute('aria-expanded', 'false')) }
+  const projects = {
+    guide: ['the-guide', 'iPhone app. Wikipedia, retold by someone with opinions.', 'https://guidetoeverything.app'],
+    tinsel: ['tinsel', 'Mac app. Holiday lights and snow for your desktop.', 'https://gettinsel.app'],
+    veritas: ['veritas-village', 'Web + iPhone portal for a homeschool co-op.', 'https://veritasvillage.org'],
+    hotdogs: ['hot-dogs-or-legs', 'A guessing game. You know the one.', 'https://msdyatt.github.io/hot-dogs-or-legs/'],
+    musevita: ['muse-vita', 'PlayStation Vita client for Meta Muse (prototype).', 'https://github.com/msdyatt/MuseVita']
+  };
+  const cmds = {
+    help: () => `available commands:
+  whoami          who is this
+  ls              list projects
+  open <name>     open a project (guide, tinsel, veritas, hotdogs, musevita)
+  resume          work history
+  skills          what I work with
+  certs           certifications
+  lights on|off   the desk lamp
+  season <name>   winter, spring, summer or fall
+  tinsel          run tinsel.app on the laptop
+  open guide      unfold the Duo
+  …and a few you'll have to find. try ls -a
+  roll            roll the d20
+  theme dark|light
+  hire            book a call
+  contact         how to reach me
+  clear, exit`,
+    whoami: () => 'Sam Dyatt. Systems engineer for 15+ years, app builder lately, game master on weekends. Leander, TX.',
+    ls: (a) => (a[0] === '-a' || a[0] === '-la' ? '.  ..  .secrets  .bees  ' : '') + Object.values(projects).map((p) => p[0] + '/').join('  '),
+    open: (a) => { if ((a[0] || '').toLowerCase().startsWith('resume')) { loadResume(); openWin(resumeWin); return 'opening resume.doc…' } if ((a[0] || '').toLowerCase() === 'guide' && !narrow()) { openGuide(); return 'unfolding the Duo…' } const p = projects[(a[0] || '').toLowerCase()]; if (!p) return 'usage: open guide | tinsel | veritas | hotdogs | musevita'; window.open(p[2], '_blank', 'noopener'); return `opening ${p[0]}… ${p[1]}` },
+    resume: () => `2022–now   Innovative Computing Systems · systems support engineer (65+ law firms)
+2021–2022  Easy Tiger · systems administrator
+2020       AMBA · systems support engineer
+2018–2020  Better Business Bureau · IT coordinator
+2010–2017  iFixit · technical support team lead
+2026       The Guide, Tinsel, Veritas Village · ${link('see the work', '#work')}`,
+    skills: () => `systems   m365 · entra id · intune · autopilot · sharepoint · aws workspaces
+apple     abm · jamf · zero-touch deployment
+security  conditional access · duo · fortinet · sonicwall · meraki
+code      powershell · python · sql · kql · swift · swiftui · react · supabase
+people    training · documentation · explaining things plainly`,
+    certs: () => 'Apple Certified Mac & iOS Technician · Apple Certified Support Professional · Fortinet Certified Professional · Duo Device Trust · CompTIA A+',
+    lights: (a) => { const want = a[0] ? a[0] === 'on' : !hero.classList.contains('lit'); setLit(want); if (!want) setLamp(700, 300); return want ? 'click. lights on.' : 'click. back to the lamp.' },
+    season: (a) => setSeason((a[0] || '').toLowerCase()) ? `the desk is now set for ${season}.` : 'usage: season winter | spring | summer | fall',
+    roll: () => roll(),
+    tinsel: () => setXmas(!disp.classList.contains('xmas-on')) ? 'tinsel.app is running. look at the laptop screen.' : 'tinsel.app quit.',
+    theme: (a) => { const t = a[0]; if (t !== 'dark' && t !== 'light') return 'usage: theme dark | theme light'; document.documentElement.dataset.theme = t; try { localStorage.setItem('theme', t) } catch {} ; return `theme set to ${t}.` },
+    hire: () => { window.open(CAL, '_blank', 'noopener'); return `opening ${link('cal.com/sam.dyatt', CAL)}…` },
+    contact: () => `email     ${link('sam@samdyatt.com', 'mailto:sam@samdyatt.com')}
+calendar  ${link('cal.com/sam.dyatt', CAL)}
+linkedin  ${link('linkedin.com/in/sam-dyatt', 'https://www.linkedin.com/in/sam-dyatt')}
+github    ${link('github.com/msdyatt', 'https://github.com/msdyatt')}`,
+    clear: () => { out.innerHTML = ''; return null },
+    exit: () => { closeTerm(); return null },
+    sudo: (a) => a.join(' ') === 'make me a sandwich' ? 'Okay. 🥪' : a[0] === 'rm' ? 'absolutely not.' : a.length ? `${esc(a[0])}: permission denied. (you are not the boss of this website.)` : 'usage: sudo <something ill-advised>',
+    ping: () => 'pong',
+    date: () => new Date().toString(),
+    echo: (a) => esc(a.join(' ')),
+    history: () => hist.map((h, i) => `${i + 1}  ${esc(h)}`).join('\n') || '(empty)',
+    rm: () => 'Nothing on this desk gets deleted.',
+    coffee: () => "I don't drink it. Write me a letter instead.",
+    xyzzy: () => 'A hollow voice says "Fool."',
+    bees: () => { FX.bees(); return 'you get a bee! and you get a bee!' },
+    matrix: () => { FX.matrix(); return 'wake up, sam…' },
+    flip: () => { disp.classList.add('flipped'); return '(╯°□°)╯︵ ┻━┻' },
+    unflip: () => { disp.classList.remove('flipped'); return '┬─┬ ノ( ゜-゜ノ)' },
+    panic: () => { FX.panic(); return 'good advice, generally.' },
+    rave: () => rave(),
+    party: () => rave(),
+    42: () => 'yes. now, what was the question?',
+    answer: () => '42',
+    fortune: () => ['You will fix a printer today. It will not stay fixed.', 'A short trip to the server room is in your future.', 'Have you tried turning it off and on again? You have not.', 'Someone nearby is about to say "it worked on my machine."', 'Your next password will also need a special character.', 'The cloud is just someone else\'s computer. Be nice to it.'][Math.floor(Math.random() * 6)],
+    cowsay: (a) => { const t = esc(a.join(' ') || 'moo'); const line = '-'.repeat(t.length + 2); return ` ${line.replace(/-/g, '_')}\n< ${t} >\n ${line}\n        \\   ^__^\n         \\  (oo)\\_______\n            (__)\\       )\\/\\\n                ||----w |\n                ||     ||` },
+    moo: () => 'have you mooed today?',
+    hack: (a) => { const tgt = esc(a.join(' ') || 'the mainframe'); setTimeout(() => print('[████░░░░░░] 40%  bypassing the firewall (it was unplugged)'), 500); setTimeout(() => print('[████████░░] 80%  enhancing… enhancing…'), 1100); setTimeout(() => print(`[██████████] access denied. ${tgt} has been notified. they said hi.`), 1700); return `hacking ${tgt}…` },
+    'self-destruct': () => { [5, 4, 3, 2, 1].forEach((n, i) => setTimeout(() => print(String(n) + '…'), 500 * (i + 1))); setTimeout(() => { FX.quit(); print('just kidding. this site has no self-destruct. we checked twice.') }, 3100); return 'self-destruct sequence initiated.' },
+    weather: () => 'Leander, TX: hot. it is always hot. (in winter, slightly less hot.)',
+    vim: () => { vimTrap = true; return 'you are now in vim. good luck. (hint: :q)' },
+    ':q': () => { if (!vimTrap) return 'you were never in vim. how did you know?'; vimTrap = false; return 'you escaped vim. most people never do.' },
+    ':q!': () => cmds[':q'](),
+    emacs: () => 'emacs is a great operating system. it just needs a good text editor.',
+    sl: () => '      ====        ________                ___________\n  _D _|  |_______/        \\__I_I_____===__|_________|\n   |(_)---  |   H\\________/ |   |        =|___ ___|\n   /     |  |   H  |  |     |   |         ||_| |_||\n  |      |  |   H  |__--------------------| [___] |\n  | ________|___H__/__|_____/[][]~\\_______|       |\n  |/ |   |-----------I_____I [][] []  D   |=======|_\nyou meant ls. the train has left.',
+    make: (a) => a.join(' ') === 'me a sandwich' ? 'what? make it yourself.' : a[0] === 'coffee' ? 'I don\'t drink it. try `make tea`.' : a[0] === 'tea' ? 'error: 418 I\'m a teapot.' : `make: *** No rule to make target '${esc(a.join(' ') || 'nothing')}'.`,
+    brew: (a) => `==> Installing ${esc(a.slice(1).join(' ') || a.join(' ') || 'happiness')}…\n==> Error: ${esc(a.slice(1).join(' ') || 'happiness')} is not available as a bottle. Try a walk outside.`,
+    please: () => 'since you asked nicely: ' + cmds.fortune(),
+    hello: () => 'hi! type help if you are lost, or bees if you are bored.',
+    dance: () => { const m = $('.o.mini'); m?.animate([{ translate: '0 0' }, { translate: '0 -8px', rotate: '10deg' }, { translate: '0 0', rotate: '-10deg' }, { translate: '0 -6px' }, { translate: '0 0' }], { duration: 900, iterations: 3 }); return 'the wizard is dancing. do not tell her you saw.' },
+    'cat': (a) => a[0] === '.secrets' ? 'things to try:\n  press keys on the laptop keyboard (b, m, p, q, f, space)\n  click the Duo, then fold it\n  ↑ ↑ ↓ ↓ ← → ← → b a (on your own keyboard)\n  minimize this window\n  bees, rave, matrix, flip, hack, cowsay, fortune, sl, vim' : a[0] ? `cat: ${esc(a[0])}: no such file. try ls -a` : 'meow.',
+    'sudo!!': () => 'nice try.',
+    exit_vim: () => cmds[':q']()
+  };
+  cmds.about = cmds.whoami; cmds.projects = cmds.ls; cmds.experience = cmds.resume; cmds.cls = cmds.clear;
+  const run = (line) => {
+    const raw = line.trim();
+    print(`<span class="p">sam@samdyatt ~ %</span> ${esc(raw)}`);
+    if (!raw) return;
+    hist.push(raw); hi = hist.length;
+    const [c, ...args] = raw.split(/\s+/);
+    if (vimTrap && !c.startsWith(':')) { print('-- INSERT --  (you are still in vim. try :q)'); return }
+    const fn = cmds[c.toLowerCase()] || cmds[raw.toLowerCase()];
+    const res = fn ? fn(args) : `command not found: ${esc(c)}. try help`;
+    if (res) print(res);
+  };
+  $('#term-form')?.addEventListener('submit', (e) => { e.preventDefault(); run(input.value); input.value = '' });
+  input?.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowUp') { e.preventDefault(); if (hi > 0) input.value = hist[--hi] }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); hi = Math.min(hist.length, hi + 1); input.value = hist[hi] || '' }
+    else if (e.key === 'Tab') { e.preventDefault(); const m = Object.keys(cmds).filter((k) => k.startsWith(input.value)); if (m.length === 1) input.value = m[0] + ' '; else if (m.length) print(m.join('  ')) }
+    else if (e.key === 'Escape') closeTerm();
+  });
+  $$('[data-term]').forEach((b) => b.addEventListener('click', () => term.classList.contains('open') ? closeTerm() : openTerm()));
+  $('#term-close')?.addEventListener('click', closeTerm);
+  $('#term-min')?.addEventListener('click', closeTerm);
+  $('#term-zoom')?.addEventListener('click', () => term.classList.toggle('zoom'));
+  addEventListener('keydown', (e) => {
+    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+    if ((e.key === '~' || e.key === '`') && !typing) { e.preventDefault(); term.classList.contains('open') ? closeTerm() : openTerm() }
+  });
+  try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t } catch {}
+
+  /* ---------- reveal ---------- */
+  if ('IntersectionObserver' in window && !reduce) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: .12 });
+    $$('.reveal').forEach((n) => io.observe(n));
+  } else $$('.reveal').forEach((n) => n.classList.add('in'));
+  $$('[data-year]').forEach((n) => (n.textContent = new Date().getFullYear()));
+})();
