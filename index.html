@@ -86,6 +86,7 @@
 <section class="desk-hero" aria-label="Introduction" style="padding:0">
   <div class="desk-scroll" id="desk-scroll">
   <div class="scene" id="desk">
+    <span class="mat" aria-hidden="true"></span>
     <div class="o notebook" role="button" tabindex="0" style="--x:70;--y:96;--w:148;--r:-7deg;--px:14;--py:500;--pr:-5deg" data-k="veritas" aria-label="Veritas Village notebook"><span class="tip">Veritas Village · web + iPhone</span><span class="pages"></span><span class="ribbon"></span><span class="cover"></span><span class="band"></span><span class="label"><img src="/work/veritas.jpg" alt="" width="1200" height="630"></span></div>
     <button class="o tool" style="--x:236;--y:92;--w:15;--r:4deg;--px:126;--py:716;--pr:8deg" data-k="tools" aria-label="Screwdriver: skills"><span class="tip">Tools of the trade</span><svg viewBox="0 0 30 300" aria-hidden="true"><use href="#driver"/></svg></button>
     <button class="o sticky" style="--x:96;--y:352;--w:76;--r:-5deg;--px:24;--py:740;--pr:-4deg" data-k="note" aria-label="Sticky note">press ~ for the terminal</button>
@@ -121,16 +122,20 @@
         <div class="keycast" id="keycast" aria-hidden="true"></div>
         <div class="window" id="herowin">
           <span class="lights3"><button class="tl red" type="button" data-win="close" aria-label="Close window"></button><button class="tl yellow" type="button" data-win="close" aria-label="Minimize window"></button><button class="tl green" type="button" data-win="zoom" aria-label="Zoom window"></button></span>
-          <h1>I <button class="swap" type="button" title="Click me">fix</button> things, then I build new ones.</h1>
+          <h1>I <button class="swap" type="button" aria-label="Change the word">fix</button> things, then I build new ones.</h1>
           <p>I'm Sam. Fifteen years in systems and IT, most recently supporting 65+ law firms. Now I also build apps for iPhone, Mac and the web, and help teams put AI to work.</p>
           <div class="hero-actions"><a class="btn" href="#work">See the work</a><a class="btn ghost" href="https://cal.com/sam.dyatt" target="_blank" rel="noopener">Book a call</a></div>
-          <p class="hint"><span class="when-dark">it's dark in here. move the lamp around, or flip the switch.</span><span class="when-lit">everything on the desk is clickable. press ~ for a terminal, try the keys on the keyboard, or minimize this window.</span></p>
+          <p class="hint"><span class="when-dark">lights are off. move the lamp around.</span><span class="when-lit">click anything on the desk · press ~ for a terminal</span></p>
         </div>
       </div></div>
       <div class="deck" aria-hidden="true"><span class="keys" id="keys" aria-hidden="true"></span><span class="pad" aria-hidden="true"></span></div>
     </div>
 
-    <button class="o duo" style="--x:600;--y:70;--w:166;--r:5deg;--px:164;--py:548;--pr:4deg" data-k="guide" aria-label="Open The Guide to Everything on the iPhone Duo"><span class="tip">The Guide · iPhone Duo</span><span class="scr"><img src="/work/guide-duo.jpg" alt="" width="1000" height="703"></span></button>
+    <div class="o duo" id="duo" role="group" tabindex="0" style="--x:600;--y:70;--w:166;--r:5deg;--px:164;--py:548;--pr:4deg" aria-label="The Guide to Everything on an iPhone Duo. Tap the screen to read; tap the bezel to fold.">
+      <span class="tip">The Guide · tap the bezel to fold</span>
+      <div class="duo-half duo-l"><div class="dscreen front"><div class="gview" data-half="l"></div></div><div class="cover" aria-label="Unfold"><span>DON'T<br>PANIC</span></div></div>
+      <div class="duo-half duo-r"><div class="dscreen"><div class="gview" data-half="r"></div></div></div>
+    </div>
     <button class="o seasonal" id="seasonal" style="--x:612;--y:198;--w:170;--px:166;--py:732;--pw:156" data-k="tinsel" aria-label="Tinsel"><span class="tip">Tinsel · Mac</span></button>
     <button class="o letter" style="--x:612;--y:392;--w:180;--r:-6deg;--px:24;--py:872;--pw:180;--pr:-5deg" data-k="hire" aria-label="A letter: let's talk"><span class="tip">Let's talk</span><svg viewBox="0 0 180 115" aria-hidden="true"><use href="#letter"/></svg></button>
 
@@ -290,23 +295,6 @@
   <span>© <span data-year>2026</span> Sam Dyatt. Built by hand in Leander, Texas.</span>
   <nav aria-label="Footer"><a href="/theguide/">The Guide support</a><a href="/privacy-policy.html">Privacy</a><a href="/terms-of-service.html">Terms</a></nav>
 </div></footer>
-
-<div class="duo-modal" id="duomodal" hidden role="dialog" aria-label="The Guide to Everything on an iPhone Duo">
-  <div class="duo-wrap">
-    <div class="duo3d" id="duo3d">
-      <div class="dhalf dleft"><div class="dscreen"><div class="gview" data-half="l"></div></div></div>
-      <div class="dhalf dright">
-        <div class="dface dfront"><div class="dscreen"><div class="gview" data-half="r"></div></div></div>
-        <div class="dface dback"><div class="cover"><img src="/work/guide-icon.png" alt="" width="256" height="256"><b>The Guide to Everything</b><span>Don't panic.</span><small>tap to unfold</small></div></div>
-      </div>
-    </div>
-  </div>
-  <div class="duo-bar">
-    <button type="button" class="dbtn" id="duo-fold">Fold</button>
-    <a class="dbtn" href="https://apps.apple.com/app/id6820850006" target="_blank" rel="noopener">Get it on the App Store ↗</a>
-    <button type="button" class="dbtn" id="duo-close">Back to the desk</button>
-  </div>
-</div>
 
 <div class="term" id="term" role="dialog" aria-label="Terminal">
   <div class="term-bar"><button class="tl red" type="button" id="term-close" aria-label="Close terminal" title="Close (esc)"></button><button class="tl yellow" type="button" id="term-min" aria-label="Minimize terminal"></button><button class="tl green" type="button" id="term-zoom" aria-label="Zoom terminal"></button><span>sam@samdyatt: ~</span></div>

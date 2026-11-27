@@ -95,7 +95,7 @@
       });
     });
     keysHost.append(svg);
-    svg.addEventListener('click', (e) => { const g = e.target.closest('.key'); if (g) pressKey(g.dataset.key, g) });
+    svg.addEventListener('click', (e) => { const g = e.target.closest('.key'); if (g) pressKey(g.dataset.key, g, e) });
   }
 
 
@@ -240,7 +240,6 @@
   const activate = (o) => {
     const k = o.dataset.k;
     if (k === 'dice') return showInfo('d20', 'Roll for a fact', roll(), null);
-    if (k === 'guide') return openGuide();
     if (k === 'note') openTerm();
     if (k === 'sd') o.classList.toggle('eject');
     if (k === 'tinsel') {
@@ -309,15 +308,56 @@
     shake: () => { heroWin.classList.remove('shake'); void heroWin.offsetWidth; heroWin.classList.add('shake') }
   };
   const castKey = (k) => { if (!keycast) return; const sp = document.createElement('span'); sp.textContent = k.length > 1 ? k : k.toUpperCase(); keycast.append(sp); setTimeout(() => sp.remove(), 1200); while (keycast.children.length > 4) keycast.firstChild.remove() };
+  const moveDie = (dx, dy) => { const d = $('.o.d20'); if (!d) return; const ph = narrow(), cs = getComputedStyle(d); const xv = ph ? '--px' : '--x', yv = ph ? '--py' : '--y'; d.style.setProperty(xv, (parseFloat(cs.getPropertyValue(xv)) + dx).toFixed(1)); d.style.setProperty(yv, (parseFloat(cs.getPropertyValue(yv)) + dy).toFixed(1)) };
+  const confetti = () => {
+    const c = document.createElement('canvas'); showFx(c, 3000);
+    const r = c.getBoundingClientRect(); const w = c.width = r.width, hh = c.height = r.height, ctx = c.getContext('2d');
+    const cols = ['#ff4b3e', '#ffb703', '#2ec46d', '#3a86ff', '#ff5fa2', '#fff'];
+    const ps = Array.from({ length: 110 }, () => ({ x: w / 2, y: hh * .55, vx: (Math.random() - .5) * 9, vy: -Math.random() * 9 - 3, r: Math.random() * 6, c: cols[Math.floor(Math.random() * 6)], s: 2 + Math.random() * 4 }));
+    const step = () => { if (!c.isConnected) return; ctx.clearRect(0, 0, w, hh); ps.forEach((p) => { p.vy += .25; p.x += p.vx; p.y += p.vy; p.r += .2; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore() }); requestAnimationFrame(step) };
+    step();
+  };
+  const notif = (from, msg) => showFx(h(`<div class="notif"><b>${from}</b>${msg}</div>`), 4000);
+  let bright = 1;
+  const setBright = (d) => { bright = Math.min(1.4, Math.max(.25, bright + d)); disp.style.filter = `brightness(${bright})`; FX.toast(`brightness ${'▮'.repeat(Math.round(bright * 8))}`) };
+  const KEYS2 = {
+    k: () => showFx(h('<div class="gif-wrap"><img class="gif" src="https://i.giphy.com/media/vFtWp05vBYnMQ/giphy.gif" alt="Keyboard Cat playing a keyboard"><small>via GIPHY · Internet Cat Video Festival</small></div>'), 6500),
+    c: confetti, return: confetti, y: () => { confetti(); FX.toast('yay!') },
+    a: () => showFx(h('<div class="plane"><span class="banner">HIRE SAM · sam@samdyatt.com</span><span class="rope"></span><span class="craft">✈️</span></div>'), 4600),
+    i: () => showFx(h('<div class="about"><svg class="sd" viewBox="0 0 80 100"><use href="#sdlogo"/></svg><b>Sam Dyatt</b>Leander, TX edition, 2010 to present<dl><dt>Processor</dt><dd>15+ years of IT</dd><dt>Memory</dt><dd>65+ law firms</dd><dt>Graphics</dt><dd>holiday lights (all year)</dd><dt>Storage</dt><dd>one SD card</dd><dt>Serial</dt><dd>HIRE-SAM-2026</dd></dl></div>'), 6000),
+    o: () => { const n = h('<div class="bsod"><div class="big">:(</div>Your laptop ran into a problem and needs to restart. We\'re just collecting some error info, and then we\'ll restart for you.<br><br><span class="pct">0</span>% complete</div>'); showFx(n, 0); let pc = 0; const t = setInterval(() => { pc += 7 + Math.floor(Math.random() * 12); if (!n.isConnected) return clearInterval(t); if (pc >= 100) { clearInterval(t); clearFx(); FX.toast('just kidding. it never crashed.') } else n.querySelector('.pct').textContent = pc }, 300) },
+    z: () => showFx(h('<div class="sleep"><span>zzz… click to wake</span></div>'), 0),
+    v: () => showFx(h('<div class="vacation">out of office<small>back tomorrow. probably.</small></div>'), 3500),
+    u: () => notif('Messages · Sam', 'u up? want to build something?'),
+    n: () => showFx(h('<div class="rainbow"></div>'), 2300),
+    j: () => $$('.o').forEach((o, i) => setTimeout(() => { o.classList.remove('hop'); void o.offsetWidth; o.classList.add('hop') }, i * 40)),
+    e: () => { const sd = $('.o.sd'); sd?.classList.toggle('eject'); FX.toast(sd?.classList.contains('eject') ? 'ejecting SAM DYATT…' : 'SAM DYATT mounted') },
+    x: () => { closeWin(heroWin); closeWin(resumeWin); clearFx() },
+    tab: () => { if (!resumeWin.hidden && !resumeWin.classList.contains('min')) { closeWin(resumeWin); openWin(heroWin) } else { loadResume(); openWin(resumeWin) } },
+    'caps lock': () => disp.classList.toggle('caps'), shift: () => disp.classList.toggle('caps'),
+    delete: () => { FX.shake(); FX.toast('nothing gets deleted here.') },
+    command: () => FX.toast('⌘Q won\'t save you.'), option: () => FX.toast('options: hire sam, hire sam, or hire sam.'),
+    control: () => FX.toast('you are not in control. the lamp is.'), fn: () => FX.toast('fn fact: ' + facts[Math.floor(Math.random() * facts.length)][1]),
+    left: () => moveDie(-12, 0), right: () => moveDie(12, 0), up: () => moveDie(0, -12), down: () => moveDie(0, 12),
+    f1: () => setBright(-.15), f2: () => setBright(.15), f3: () => { openWin(heroWin); loadResume(); openWin(resumeWin) }, f4: () => openTerm(),
+    f5: () => FX.toast('🎙 say "hire sam"'), f6: () => notif('Focus', 'Do Not Disturb is on. Sam is building something.'),
+    f7: () => FX.toast('⏮ previous: hot dogs or legs?'), f8: () => FX.toast('⏯ now playing: the sound of a mechanical keyboard'), f9: () => FX.toast('⏭ next: more hot dogs'),
+    f10: () => FX.toast('🔇 muted'), f11: () => FX.toast('🔉 volume 10'), f12: () => FX.toast('🔊 volume 11. this one goes to 11.'),
+    power: () => disp.classList.toggle('off')
+  };
+  '123456789'.split('').forEach((n) => (KEYS2[n] = () => { $$('.d20n').forEach((t) => (t.textContent = n)); FX.toast(`you set the die to ${n}. bold.`) }));
+  KEYS2['0'] = () => { $$('.d20n').forEach((t) => (t.textContent = '20')); FX.toast('natural 20. obviously.') };
   const KEYS = {
     '~': () => openTerm(), b: FX.bees, p: FX.panic, q: FX.quit, m: FX.matrix, f: FX.flip, space: FX.shake,
     d: () => { showInfo('d20', 'Roll for a fact', roll(), null) }, l: () => lightSwitch.click(), t: () => setXmas(!disp.classList.contains('xmas-on')),
-    h: () => openWin(heroWin), r: () => { loadResume(); openWin(resumeWin) }, g: () => openGuide(), esc: () => { clearFx(); closeTerm() },
+    h: () => openWin(heroWin), r: () => { loadResume(); openWin(resumeWin) }, g: () => setFold(!duoEl.classList.contains('folded')), esc: () => { clearFx(); closeTerm(); disp.classList.remove('off') },
     w: () => FX.toast('hi. this keyboard works. try b, m, p, q, f.'), s: () => setSeason(['winter', 'spring', 'summer', 'fall'][(['winter', 'spring', 'summer', 'fall'].indexOf(season) + 1) % 4])
   };
-  function pressKey(k, g) {
+  Object.assign(KEYS, KEYS2);
+  function pressKey(k, g, ev) {
+    if (k === 'updown' && g && ev) { const r = g.getBoundingClientRect(); k = ev.clientY < r.top + r.height / 2 ? 'up' : 'down' }
     if (g) { g.classList.add('down'); setTimeout(() => g.classList.remove('down'), 140) }
-    castKey(k === 'space' ? 'space' : k);
+    castKey({ space: '␣', left: '←', right: '→', up: '↑', down: '↓', return: '⏎', delete: '⌫', tab: '⇥', shift: '⇧', command: '⌘', option: '⌥', control: '⌃', 'caps lock': '⇪', power: '⏻' }[k] || k);
     KEYS[k]?.();
   }
 
@@ -337,29 +377,38 @@
     }, 1350);
   });
 
-  /* ---------- the rave (↑ ↑ ↓ ↓ ← → ← → B A) ---------- */
-  const raveLayer = document.createElement('div'); raveLayer.className = 'rave-layer'; raveLayer.setAttribute('aria-hidden', 'true'); desk?.append(raveLayer);
-  let raveT, wasLit;
-  const rave = () => {
-    if (hero.classList.contains('rave')) return 'already raving.';
+  /* ---------- Konami code (↑ ↑ ↓ ↓ ← → ← → B A): snow day ---------- */
+  let snowT, wasLit, snowRaf;
+  const snowDay = () => {
+    if (hero.classList.contains('snowday')) return 'it is already snowing.';
     wasLit = hero.classList.contains('lit');
     if (season !== 'winter') setSeason('winter');
-    setLit(false); setXmas(true); hero.classList.add('rave');
-    if (!reduce) hero.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    clearTimeout(raveT); raveT = setTimeout(() => { hero.classList.remove('rave'); setLit(wasLit) }, 12000);
-    return 'untz untz untz.';
+    setLit(false); setXmas(true); hero.classList.add('snowday');
+    if (!reduce) {
+      const c = document.createElement('canvas'); c.className = 'snowfall'; desk.append(c);
+      const w = c.width = desk.offsetWidth, hgt = c.height = desk.offsetHeight, ctx = c.getContext('2d');
+      const flakes = Array.from({ length: Math.round(w / 6) }, () => ({ x: Math.random() * w, y: Math.random() * -hgt, r: .8 + Math.random() * 2.4, v: .4 + Math.random() * 1.1, s: Math.random() * 6 }));
+      const step = () => { ctx.clearRect(0, 0, w, hgt); ctx.fillStyle = 'rgba(255,255,255,.9)'; flakes.forEach((f) => { f.y += f.v; f.s += .02; f.x += Math.sin(f.s) * .4; if (f.y > hgt) { f.y = -5; f.x = Math.random() * w } ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill() }); snowRaf = requestAnimationFrame(step) };
+      step();
+    }
+    FX.toast('snow day unlocked');
+    hero.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    clearTimeout(snowT);
+    snowT = setTimeout(() => { cancelAnimationFrame(snowRaf); $('.snowfall')?.remove(); hero.classList.remove('snowday'); setLit(wasLit) }, 15000);
+    return 'snow day. the lights are on, the lamp is off.';
   };
+  const rave = snowDay;
   const konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
   let kpos = 0;
   addEventListener('keydown', (e) => {
     if (/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     kpos = k === konami[kpos] ? kpos + 1 : (k === konami[0] ? 1 : 0);
-    if (kpos === konami.length) { kpos = 0; rave() }
+    if (kpos === konami.length) { kpos = 0; snowDay() }
   });
 
-  /* ---------- the Duo: a foldable, readable Guide ---------- */
-  const duoModal = $('#duomodal'), duo3d = $('#duo3d');
+  /* ---------- the Duo, on the desk: tap the screen to read, the bezel to fold ---------- */
+  const duoEl = $('#duo');
   const ENTRIES = {
     octopus: { crumb: 'Octopus', title: 'The puzzling plurality of octopuses', bg: '#14a89a', img: '/work/guide-photo-octopus.jpg', credit: 'Image: albert kok · CC BY-SA 3.0',
       hat: 'This article is about the order of cephalopod. For other uses, see <a data-miss>Octopus (disambiguation)</a>.',
@@ -368,7 +417,7 @@
       hat: 'For other uses, see <a data-miss>Tokyo (disambiguation)</a>.', maps: '35.690°N 139.692°E',
       text: 'Tokyo, formerly known as <a data-miss>Edo</a>, has perfected the art of the grand gesture, first as a humble fishing village in the early 17th century, then a seat of shogunal power, and now as <a data-miss>Japan</a>\'s sprawling <a data-miss>capital</a>. Since its official inception as "Tokyo" on 6 September 1868, it has functioned less as a city and more as an administrative curiosity. Officially labelled the Tokyo <a data-miss>Metropolis</a>, it is a metropolitan prefecture, which is acutely aware of its identity crisis. For instance, although many insist on treating it as a singular city, from 1943, Tokyo has operated with the administrative complexity of a prefecture, featuring a Governor and Assembly who presumably enjoy the confusion this duality provides.' }
   };
-  let gState = 'home', saved = {}, gToastT;
+  let gState = 'octopus', saved = {}, gToastT;
   const gRender = () => {
     let html;
     if (gState === 'home') {
@@ -378,8 +427,7 @@
         <button class="g-pill wide" style="background:#c0394f" data-go="octopus"><span>The puzzling plurality of octopuses</span></button>
         <button class="g-pill wide" style="background:#3bbd55" data-go="tokyo"><span>An attempt at simplicity</span></button>
         <button class="g-pill" style="background:#e8902d" data-go="saved"><span>Saved</span></button>
-        <button class="g-pill" style="background:#8a44d8" data-go="useless"><span>Useless info</span></button>
-        <p class="g-note">This is a two-entry sample of The Guide to Everything. The real app retells every article on Wikipedia. Fold the Duo to see the cover screen.</p></div>`;
+        <button class="g-pill" style="background:#8a44d8" data-go="useless"><span>Useless info</span></button></div>`;
     } else {
       const e = ENTRIES[gState];
       html = `<div class="g" style="background:${e.bg}">
@@ -387,28 +435,32 @@
         <div class="g-body"><img src="${e.img}" alt=""><p class="g-credit">${e.credit}</p><h3 class="g-title">${e.title}</h3><p class="g-hat">${e.hat}</p>${e.maps ? `<p class="g-maps"><span>▦ Open in maps</span><span>${e.maps}</span></p>` : ''}<p class="g-text">${e.text}</p></div>
         <div class="g-fab"><button style="background:#e84393" data-act="save" class="${saved[gState] ? 'on' : ''}" aria-label="Save">♥</button><button style="background:#e8902d" data-act="random" aria-label="Random entry">⤨</button><button style="background:#14a89a" data-act="speak" aria-label="Read aloud">🔊</button><button style="background:#4b4fd8" data-act="share" aria-label="Share">⇪</button></div></div>`;
     }
-    $$('.gview', duoModal).forEach((v) => (v.innerHTML = html));
+    $$('.gview', duoEl).forEach((v) => (v.innerHTML = html));
   };
-  const gToast = (msg) => { $$('.gview', duoModal).forEach((v) => { v.querySelector('.g-toast')?.remove(); v.firstChild.insertAdjacentHTML('beforeend', `<div class="g-toast">${msg}</div>`) }); clearTimeout(gToastT); gToastT = setTimeout(() => $$('.g-toast', duoModal).forEach((t) => t.remove()), 2200) };
-  duoModal?.addEventListener('click', (e) => {
-    if (e.target === duoModal) return closeGuide();
-    const go = e.target.closest('[data-go]')?.dataset.go, act = e.target.closest('[data-act]')?.dataset.act;
-    if (e.target.closest('[data-miss]')) return gToast('That entry lives in the full app.');
-    if (go === 'random' || act === 'random') { gState = gState === 'octopus' ? 'tokyo' : 'octopus'; window.speechSynthesis?.cancel(); return gRender() }
-    if (go === 'saved') return gToast(Object.keys(saved).length ? 'Saved: ' + Object.keys(saved).map((k) => ENTRIES[k].crumb).join(', ') : 'Nothing saved yet. Tap the heart.');
-    if (go === 'useless') return gToast('An octopus has three hearts. You have one.');
-    if (go) { gState = go; window.speechSynthesis?.cancel(); return gRender() }
-    if (act === 'save') { saved[gState] ? delete saved[gState] : (saved[gState] = 1); gRender(); return gToast(saved[gState] ? 'Saved.' : 'Removed from saved.') }
-    if (act === 'speak') { if (!('speechSynthesis' in window)) return gToast('Read-aloud needs a newer browser.'); if (speechSynthesis.speaking) return speechSynthesis.cancel(); const t = document.createElement('div'); t.innerHTML = ENTRIES[gState].text; speechSynthesis.speak(new SpeechSynthesisUtterance(t.textContent)); return gToast('Reading aloud. Tap again to stop.') }
-    if (act === 'share') { const url = 'https://guidetoeverything.app'; navigator.share ? navigator.share({ title: 'The Guide to Everything', url }).catch(() => {}) : (navigator.clipboard?.writeText(url), gToast('Link copied.')); return }
-    if (e.target.closest('.cover')) return setFold(false);
-  });
-  const setFold = (f) => { duoModal.classList.toggle('folded', f); $('#duo-fold').textContent = f ? 'Unfold' : 'Fold' };
-  $('#duo-fold')?.addEventListener('click', () => setFold(!duoModal.classList.contains('folded')));
-  $('#duo-close')?.addEventListener('click', () => closeGuide());
-  function openGuide() { gState = 'home'; gRender(); setFold(false); duoModal.hidden = false; info?.classList.remove('show'); $('#duo-fold').focus({ preventScroll: true }) }
-  function closeGuide() { duoModal.hidden = true; window.speechSynthesis?.cancel() }
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && duoModal && !duoModal.hidden) closeGuide() });
+  const sizeDuo = () => duoEl?.style.setProperty('--dw', duoEl.offsetWidth + 'px');
+  const gToast = (msg) => { $$('.gview', duoEl).forEach((v) => { v.querySelector('.g-toast')?.remove(); v.firstChild?.insertAdjacentHTML('beforeend', `<div class="g-toast">${msg}</div>`) }); clearTimeout(gToastT); gToastT = setTimeout(() => $$('.g-toast', duoEl).forEach((t) => t.remove()), 2200) };
+  const setFold = (f) => { duoEl.classList.toggle('folded', f); if (f) window.speechSynthesis?.cancel() };
+  const openGuide = () => { setFold(false); gState = 'octopus'; gRender() };
+  const closeGuide = () => setFold(true);
+  if (duoEl) {
+    sizeDuo(); addEventListener('resize', sizeDuo); gRender();
+    duoEl.addEventListener('click', (e) => {
+      if (duoEl.classList.contains('folded')) return setFold(false);
+      const go = e.target.closest('[data-go]')?.dataset.go, act = e.target.closest('[data-act]')?.dataset.act;
+      if (e.target.closest('[data-miss]')) return gToast('That entry lives in the full app.');
+      if (go === 'random' || act === 'random') { gState = gState === 'octopus' ? 'tokyo' : 'octopus'; window.speechSynthesis?.cancel(); return gRender() }
+      if (go === 'saved') return gToast(Object.keys(saved).length ? 'Saved: ' + Object.keys(saved).map((k) => ENTRIES[k].crumb).join(', ') : 'Nothing saved yet.');
+      if (go === 'useless') return gToast('An octopus has three hearts.');
+      if (go) { gState = go; window.speechSynthesis?.cancel(); return gRender() }
+      if (act === 'save') { saved[gState] ? delete saved[gState] : (saved[gState] = 1); gRender(); return gToast(saved[gState] ? 'Saved.' : 'Removed.') }
+      if (act === 'speak') { if (!window.speechSynthesis) return gToast('Read-aloud needs a newer browser.'); if (speechSynthesis.speaking) return speechSynthesis.cancel(); const t = document.createElement('div'); t.innerHTML = ENTRIES[gState].text; speechSynthesis.speak(new SpeechSynthesisUtterance(t.textContent)); return gToast('Reading aloud.') }
+      if (act === 'share') { const url = 'https://guidetoeverything.app'; navigator.share ? navigator.share({ title: 'The Guide to Everything', url }).catch(() => {}) : (navigator.clipboard?.writeText(url), gToast('Link copied.')); return }
+      // the bezel (outside the screen) folds it; the screen itself shows where to get the app
+      if (!e.target.closest('.dscreen')) return setFold(true);
+      showInfo('App · iPhone Duo', 'The Guide to Everything', 'Wikipedia, retold by someone with opinions. Tap the pills on the Duo to read, or tap its bezel to fold it.', ['Get it on the App Store ↗', 'https://apps.apple.com/app/id6820850006']);
+    });
+    duoEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === duoEl) setFold(!duoEl.classList.contains('folded')) });
+  }
 
   /* ---------- headline word ---------- */
   const words = ['fix', 'teach', 'debug', 'ship', 'print', 'untangle'];
@@ -457,7 +509,7 @@
   clear, exit`,
     whoami: () => 'Sam Dyatt. Systems engineer for 15+ years, app builder lately, game master on weekends. Leander, TX.',
     ls: (a) => (a[0] === '-a' || a[0] === '-la' ? '.  ..  .secrets  .bees  ' : '') + Object.values(projects).map((p) => p[0] + '/').join('  '),
-    open: (a) => { if ((a[0] || '').toLowerCase().startsWith('resume')) { loadResume(); openWin(resumeWin); return 'opening resume.doc…' } if ((a[0] || '').toLowerCase() === 'guide' && !narrow()) { openGuide(); return 'unfolding the Duo…' } const p = projects[(a[0] || '').toLowerCase()]; if (!p) return 'usage: open guide | tinsel | veritas | hotdogs | musevita'; window.open(p[2], '_blank', 'noopener'); return `opening ${p[0]}… ${p[1]}` },
+    open: (a) => { if ((a[0] || '').toLowerCase().startsWith('resume')) { loadResume(); openWin(resumeWin); return 'opening resume.doc…' } if ((a[0] || '').toLowerCase() === 'guide') { openGuide(); duoEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); return 'unfolding the Duo…' } const p = projects[(a[0] || '').toLowerCase()]; if (!p) return 'usage: open guide | tinsel | veritas | hotdogs | musevita'; window.open(p[2], '_blank', 'noopener'); return `opening ${p[0]}… ${p[1]}` },
     resume: () => `2022–now   Innovative Computing Systems · systems support engineer (65+ law firms)
 2021–2022  Easy Tiger · systems administrator
 2020       AMBA · systems support engineer
@@ -495,8 +547,10 @@ github    ${link('github.com/msdyatt', 'https://github.com/msdyatt')}`,
     flip: () => { disp.classList.add('flipped'); return '(╯°□°)╯︵ ┻━┻' },
     unflip: () => { disp.classList.remove('flipped'); return '┬─┬ ノ( ゜-゜ノ)' },
     panic: () => { FX.panic(); return 'good advice, generally.' },
-    rave: () => rave(),
-    party: () => rave(),
+    rave: () => snowDay(),
+    snow: () => snowDay(),
+    keys: () => 'laptop keys that do things: ~ a b c d e f g h i j k l m n o p q r s t u v w x y z, 0-9, the arrows, esc, tab, shift, delete, return, the function row and the power key.',
+    party: () => snowDay(),
     42: () => 'yes. now, what was the question?',
     answer: () => '42',
     fortune: () => ['You will fix a printer today. It will not stay fixed.', 'A short trip to the server room is in your future.', 'Have you tried turning it off and on again? You have not.', 'Someone nearby is about to say "it worked on my machine."', 'Your next password will also need a special character.', 'The cloud is just someone else\'s computer. Be nice to it.'][Math.floor(Math.random() * 6)],
@@ -515,7 +569,7 @@ github    ${link('github.com/msdyatt', 'https://github.com/msdyatt')}`,
     please: () => 'since you asked nicely: ' + cmds.fortune(),
     hello: () => 'hi! type help if you are lost, or bees if you are bored.',
     dance: () => { const m = $('.o.mini'); m?.animate([{ translate: '0 0' }, { translate: '0 -8px', rotate: '10deg' }, { translate: '0 0', rotate: '-10deg' }, { translate: '0 -6px' }, { translate: '0 0' }], { duration: 900, iterations: 3 }); return 'the wizard is dancing. do not tell her you saw.' },
-    'cat': (a) => a[0] === '.secrets' ? 'things to try:\n  press keys on the laptop keyboard (b, m, p, q, f, space)\n  click the Duo, then fold it\n  ↑ ↑ ↓ ↓ ← → ← → b a (on your own keyboard)\n  minimize this window\n  bees, rave, matrix, flip, hack, cowsay, fortune, sl, vim' : a[0] ? `cat: ${esc(a[0])}: no such file. try ls -a` : 'meow.',
+    'cat': (a) => a[0] === '.secrets' ? 'things to try:\n  press keys on the laptop keyboard (b, m, p, q, f, space)\n  click the Duo, then fold it\n  ↑ ↑ ↓ ↓ ← → ← → b a (on your own keyboard)\n  minimize this window\n  bees, snow, matrix, flip, hack, cowsay, fortune, sl, vim, keys' : a[0] ? `cat: ${esc(a[0])}: no such file. try ls -a` : 'meow.',
     'sudo!!': () => 'nice try.',
     exit_vim: () => cmds[':q']()
   };
