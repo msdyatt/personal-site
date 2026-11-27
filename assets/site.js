@@ -350,7 +350,7 @@
   const KEYS = {
     '~': () => openTerm(), b: FX.bees, p: FX.panic, q: FX.quit, m: FX.matrix, f: FX.flip, space: FX.shake,
     d: () => { showInfo('d20', 'Roll for a fact', roll(), null) }, l: () => lightSwitch.click(), t: () => setXmas(!disp.classList.contains('xmas-on')),
-    h: () => openWin(heroWin), r: () => { loadResume(); openWin(resumeWin) }, g: () => setFold(!duoEl.classList.contains('folded')), esc: () => { clearFx(); closeTerm(); disp.classList.remove('off') },
+    h: () => openWin(heroWin), r: () => { loadResume(); openWin(resumeWin) }, g: () => openGuide(), esc: () => { clearFx(); closeTerm(); disp.classList.remove('off') },
     w: () => FX.toast('hi. this keyboard works. try b, m, p, q, f.'), s: () => setSeason(['winter', 'spring', 'summer', 'fall'][(['winter', 'spring', 'summer', 'fall'].indexOf(season) + 1) % 4])
   };
   Object.assign(KEYS, KEYS2);
@@ -407,60 +407,9 @@
     if (kpos === konami.length) { kpos = 0; snowDay() }
   });
 
-  /* ---------- the Duo, on the desk: tap the screen to read, the bezel to fold ---------- */
+  /* ---------- the Duo ---------- */
   const duoEl = $('#duo');
-  const ENTRIES = {
-    octopus: { crumb: 'Octopus', title: 'The puzzling plurality of octopuses', bg: '#14a89a', img: '/work/guide-photo-octopus.jpg', credit: 'Image: albert kok · CC BY-SA 3.0',
-      hat: 'This article is about the order of cephalopod. For other uses, see <a data-miss>Octopus (disambiguation)</a>.',
-      text: 'The octopus, arriving in English from the <a data-miss>Ancient Greek</a>, presents a linguistic conundrum nearly as complex as its own physiology. While "octopuses" enjoys the status of standard pluralisation, etymological dissenters have long diverged into "octopi" or the decidedly rarefied "octopodes". The latter, despite its Hellenic elegance, is often viewed as <a data-miss>pedantic</a>. Language authorities like H.W. Fowler have deemed "octopodes" commendable, albeit less frequented, while "octopi" remains a misunderstood relic of a Latin grammatical misstep. Thus, octopuses continue to confound not just marine biodiversity, but also English speakers with an enthusiasm for orthographic correctness.' },
-    tokyo: { crumb: 'Tokyo', title: 'An attempt at simplicity', bg: '#3bbd55', img: '/work/guide-photo-tokyo.jpg', credit: 'Image: Morio · CC BY-SA 3.0',
-      hat: 'For other uses, see <a data-miss>Tokyo (disambiguation)</a>.', maps: '35.690°N 139.692°E',
-      text: 'Tokyo, formerly known as <a data-miss>Edo</a>, has perfected the art of the grand gesture, first as a humble fishing village in the early 17th century, then a seat of shogunal power, and now as <a data-miss>Japan</a>\'s sprawling <a data-miss>capital</a>. Since its official inception as "Tokyo" on 6 September 1868, it has functioned less as a city and more as an administrative curiosity. Officially labelled the Tokyo <a data-miss>Metropolis</a>, it is a metropolitan prefecture, which is acutely aware of its identity crisis. For instance, although many insist on treating it as a singular city, from 1943, Tokyo has operated with the administrative complexity of a prefecture, featuring a Governor and Assembly who presumably enjoy the confusion this duality provides.' }
-  };
-  let gState = 'octopus', saved = {}, gToastT;
-  const gRender = () => {
-    let html;
-    if (gState === 'home') {
-      html = `<div class="g g-home">
-        <button class="g-pill" style="background:#3f88f2" data-go="home"><span>Guide</span></button>
-        <button class="g-pill" style="background:#22b5d2" data-go="random"><span>Random</span></button>
-        <button class="g-pill wide" style="background:#c0394f" data-go="octopus"><span>The puzzling plurality of octopuses</span></button>
-        <button class="g-pill wide" style="background:#3bbd55" data-go="tokyo"><span>An attempt at simplicity</span></button>
-        <button class="g-pill" style="background:#e8902d" data-go="saved"><span>Saved</span></button>
-        <button class="g-pill" style="background:#8a44d8" data-go="useless"><span>Useless info</span></button></div>`;
-    } else {
-      const e = ENTRIES[gState];
-      html = `<div class="g" style="background:${e.bg}">
-        <div class="g-bar"><button class="g-pill" style="background:#3f88f2" data-go="home">Guide</button><button class="g-pill" style="background:#c0394f" data-go="${gState}">${e.crumb}</button><button class="g-pill" style="background:#22b5d2" data-go="${gState}">${e.title} ▾</button></div>
-        <div class="g-body"><img src="${e.img}" alt=""><p class="g-credit">${e.credit}</p><h3 class="g-title">${e.title}</h3><p class="g-hat">${e.hat}</p>${e.maps ? `<p class="g-maps"><span>▦ Open in maps</span><span>${e.maps}</span></p>` : ''}<p class="g-text">${e.text}</p></div>
-        <div class="g-fab"><button style="background:#e84393" data-act="save" class="${saved[gState] ? 'on' : ''}" aria-label="Save">♥</button><button style="background:#e8902d" data-act="random" aria-label="Random entry">⤨</button><button style="background:#14a89a" data-act="speak" aria-label="Read aloud">🔊</button><button style="background:#4b4fd8" data-act="share" aria-label="Share">⇪</button></div></div>`;
-    }
-    $$('.gview', duoEl).forEach((v) => (v.innerHTML = html));
-  };
-  const sizeDuo = () => duoEl?.style.setProperty('--dw', duoEl.offsetWidth + 'px');
-  const gToast = (msg) => { $$('.gview', duoEl).forEach((v) => { v.querySelector('.g-toast')?.remove(); v.firstChild?.insertAdjacentHTML('beforeend', `<div class="g-toast">${msg}</div>`) }); clearTimeout(gToastT); gToastT = setTimeout(() => $$('.g-toast', duoEl).forEach((t) => t.remove()), 2200) };
-  const setFold = (f) => { duoEl.classList.toggle('folded', f); if (f) window.speechSynthesis?.cancel() };
-  const openGuide = () => { setFold(false); gState = 'octopus'; gRender() };
-  const closeGuide = () => setFold(true);
-  if (duoEl) {
-    sizeDuo(); addEventListener('resize', sizeDuo); gRender();
-    duoEl.addEventListener('click', (e) => {
-      if (duoEl.classList.contains('folded')) return setFold(false);
-      const go = e.target.closest('[data-go]')?.dataset.go, act = e.target.closest('[data-act]')?.dataset.act;
-      if (e.target.closest('[data-miss]')) return gToast('That entry lives in the full app.');
-      if (go === 'random' || act === 'random') { gState = gState === 'octopus' ? 'tokyo' : 'octopus'; window.speechSynthesis?.cancel(); return gRender() }
-      if (go === 'saved') return gToast(Object.keys(saved).length ? 'Saved: ' + Object.keys(saved).map((k) => ENTRIES[k].crumb).join(', ') : 'Nothing saved yet.');
-      if (go === 'useless') return gToast('An octopus has three hearts.');
-      if (go) { gState = go; window.speechSynthesis?.cancel(); return gRender() }
-      if (act === 'save') { saved[gState] ? delete saved[gState] : (saved[gState] = 1); gRender(); return gToast(saved[gState] ? 'Saved.' : 'Removed.') }
-      if (act === 'speak') { if (!window.speechSynthesis) return gToast('Read-aloud needs a newer browser.'); if (speechSynthesis.speaking) return speechSynthesis.cancel(); const t = document.createElement('div'); t.innerHTML = ENTRIES[gState].text; speechSynthesis.speak(new SpeechSynthesisUtterance(t.textContent)); return gToast('Reading aloud.') }
-      if (act === 'share') { const url = 'https://guidetoeverything.app'; navigator.share ? navigator.share({ title: 'The Guide to Everything', url }).catch(() => {}) : (navigator.clipboard?.writeText(url), gToast('Link copied.')); return }
-      // the bezel (outside the screen) folds it; the screen itself shows where to get the app
-      if (!e.target.closest('.dscreen')) return setFold(true);
-      showInfo('App · iPhone Duo', 'The Guide to Everything', 'Wikipedia, retold by someone with opinions. Tap the pills on the Duo to read, or tap its bezel to fold it.', ['Get it on the App Store ↗', 'https://apps.apple.com/app/id6820850006']);
-    });
-    duoEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === duoEl) setFold(!duoEl.classList.contains('folded')) });
-  }
+  const openGuide = () => showInfo(...K.guide);
 
   /* ---------- headline word ---------- */
   const words = ['fix', 'teach', 'debug', 'ship', 'print', 'untangle'];
@@ -500,7 +449,7 @@
   lights on|off   the desk lamp
   season <name>   winter, spring, summer or fall
   tinsel          run tinsel.app on the laptop
-  open guide      unfold the Duo
+  open guide      the Guide on the Duo
   …and a few you'll have to find. try ls -a
   roll            roll the d20
   theme dark|light
@@ -509,7 +458,7 @@
   clear, exit`,
     whoami: () => 'Sam Dyatt. Systems engineer for 15+ years, app builder lately, game master on weekends. Leander, TX.',
     ls: (a) => (a[0] === '-a' || a[0] === '-la' ? '.  ..  .secrets  .bees  ' : '') + Object.values(projects).map((p) => p[0] + '/').join('  '),
-    open: (a) => { if ((a[0] || '').toLowerCase().startsWith('resume')) { loadResume(); openWin(resumeWin); return 'opening resume.doc…' } if ((a[0] || '').toLowerCase() === 'guide') { openGuide(); duoEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); return 'unfolding the Duo…' } const p = projects[(a[0] || '').toLowerCase()]; if (!p) return 'usage: open guide | tinsel | veritas | hotdogs | musevita'; window.open(p[2], '_blank', 'noopener'); return `opening ${p[0]}… ${p[1]}` },
+    open: (a) => { if ((a[0] || '').toLowerCase().startsWith('resume')) { loadResume(); openWin(resumeWin); return 'opening resume.doc…' } if ((a[0] || '').toLowerCase() === 'guide') { openGuide(); duoEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); return 'there it is, on the Duo.' } const p = projects[(a[0] || '').toLowerCase()]; if (!p) return 'usage: open guide | tinsel | veritas | hotdogs | musevita'; window.open(p[2], '_blank', 'noopener'); return `opening ${p[0]}… ${p[1]}` },
     resume: () => `2022–now   Innovative Computing Systems · systems support engineer (65+ law firms)
 2021–2022  Easy Tiger · systems administrator
 2020       AMBA · systems support engineer
@@ -569,7 +518,7 @@ github    ${link('github.com/msdyatt', 'https://github.com/msdyatt')}`,
     please: () => 'since you asked nicely: ' + cmds.fortune(),
     hello: () => 'hi! type help if you are lost, or bees if you are bored.',
     dance: () => { const m = $('.o.mini'); m?.animate([{ translate: '0 0' }, { translate: '0 -8px', rotate: '10deg' }, { translate: '0 0', rotate: '-10deg' }, { translate: '0 -6px' }, { translate: '0 0' }], { duration: 900, iterations: 3 }); return 'the wizard is dancing. do not tell her you saw.' },
-    'cat': (a) => a[0] === '.secrets' ? 'things to try:\n  press keys on the laptop keyboard (b, m, p, q, f, space)\n  click the Duo, then fold it\n  ↑ ↑ ↓ ↓ ← → ← → b a (on your own keyboard)\n  minimize this window\n  bees, snow, matrix, flip, hack, cowsay, fortune, sl, vim, keys' : a[0] ? `cat: ${esc(a[0])}: no such file. try ls -a` : 'meow.',
+    'cat': (a) => a[0] === '.secrets' ? 'things to try:\n  press keys on the laptop keyboard (b, m, p, q, f, space)\n  click the d20 and the SD card\n  ↑ ↑ ↓ ↓ ← → ← → b a (on your own keyboard)\n  minimize this window\n  bees, snow, matrix, flip, hack, cowsay, fortune, sl, vim, keys' : a[0] ? `cat: ${esc(a[0])}: no such file. try ls -a` : 'meow.',
     'sudo!!': () => 'nice try.',
     exit_vim: () => cmds[':q']()
   };
