@@ -494,7 +494,7 @@ section { padding: 96px 0 }
 @media (max-width: 760px) {
   /* phones: the laptop on top, the rest of the desk below it, same real-world scale */
   .desk-hero { --mm: calc(100vw / 333) }
-  .scene { width: calc(333 * var(--mm)); height: calc(1040 * var(--mm)); margin: 0 }
+  .scene { width: calc(333 * var(--mm)); height: calc(1110 * var(--mm)); margin: 0 }
   .macbook { left: calc(18 * var(--mm)); top: calc(70 * var(--mm)) }
   .o { left: calc(var(--px, var(--x)) * var(--mm)); top: calc(var(--py, var(--y)) * var(--mm)); width: calc(var(--pw, var(--w)) * var(--mm)); transform: rotate(var(--pr, var(--r, 0deg))) }
   .o:hover, .o:focus-visible { transform: rotate(var(--pr, var(--r, 0deg))) }
@@ -617,3 +617,64 @@ section { padding: 96px 0 }
 #herowin .hint { margin-top: 2.4cqw }
 #herowin { padding: 5.5% 5.5% 4% !important }
 @media (max-width: 760px) { #herowin h1 { font-size: max(19px, 8cqw) } #herowin .btn { font-size: max(12px, 3.2cqw); padding: 7px 12px } #herowin .hint { font-size: max(10px, 2.6cqw) } }
+
+/* ===== round 8: Owala, dock, Safari, folding Duo ===== */
+.bottle svg { overflow: visible }
+
+/* the Duo: two halves of one screenshot; the left half folds over the right */
+.o.duo { display: block; padding: 0; background: none; box-shadow: none; aspect-ratio: 166 / 118 }
+.duo-half { position: absolute; top: 0; bottom: 0; width: 50%; padding: calc(3 * var(--mm)); background: linear-gradient(135deg, #4d4e53, #1d1d20 35%, #2c2d31 70%, #141416) }
+.duo-r { right: 0; border-radius: 0 calc(9 * var(--mm)) calc(9 * var(--mm)) 0; padding-left: 0 }
+.duo-l { left: 0; border-radius: calc(9 * var(--mm)) 0 0 calc(9 * var(--mm)); padding-right: 0; z-index: 2; transform-origin: right center; transition: transform .75s cubic-bezier(.55, .05, .25, 1), box-shadow .75s }
+.duo .dscr { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; background: #000 }
+.duo-l .dscr { border-radius: calc(6.5 * var(--mm)) 0 0 calc(6.5 * var(--mm)) }
+.duo-r .dscr { border-radius: 0 calc(6.5 * var(--mm)) calc(6.5 * var(--mm)) 0 }
+.duo .dscr img { position: absolute; top: 0; height: 100%; width: 200%; max-width: none; object-fit: cover }
+.duo-l .dscr img { left: 0 } .duo-r .dscr img { left: -100% }
+.duo .dscr::after { content: ""; position: absolute; inset: 0; background: linear-gradient(118deg, rgba(255,255,255,.14), rgba(255,255,255,0) 35%) }
+/* the cover display on the back of the left half (pre-mirrored so it reads right once flipped) */
+.duo .cover { position: absolute; inset: 0; display: block; padding: calc(2.6 * var(--mm)); border-radius: calc(9 * var(--mm)) 0 0 calc(9 * var(--mm)); background: linear-gradient(135deg, #3a3b40, #1b1b1e 45%, #29292d); transform: scaleX(-1); opacity: 0; transition: opacity 0s .37s }
+.duo .cover::before { content: ""; position: absolute; left: calc(-.4 * var(--mm)); top: 18%; bottom: 18%; width: calc(1.6 * var(--mm)); border-radius: 2px; background: linear-gradient(90deg, #2a2a2d, #6a6b70, #2a2a2d) }
+.cover-scr { position: relative; display: grid; place-items: center; width: 100%; height: 100%; border-radius: calc(6.5 * var(--mm)); background: linear-gradient(180deg, #2a3cf2, #1420a8); overflow: hidden; box-shadow: inset 0 0 0 calc(.6 * var(--mm)) #050608 }
+.cover-scr::after { content: ""; position: absolute; inset: 0; background: linear-gradient(118deg, rgba(255,255,255,.16), rgba(255,255,255,0) 38%) }
+.cover .dp { font: 700 calc(15.5 * var(--mm))/.92 Fredoka, Nunito, var(--sans); color: #ff2a1f; text-align: center; letter-spacing: .01em; -webkit-text-stroke: calc(1 * var(--mm)) #ffb10a; paint-order: stroke fill; text-shadow: 0 calc(.6 * var(--mm)) 0 rgba(0,0,0,.25) }
+.cover .cam { position: absolute; top: calc(4 * var(--mm)); right: calc(5 * var(--mm)); width: calc(6 * var(--mm)); height: calc(6 * var(--mm)); border-radius: 50%; background: #030407; box-shadow: 0 0 0 calc(.5 * var(--mm)) #15161a }
+.duo .front { transition: opacity 0s .37s }
+.duo.folded .duo-l { transform: scaleX(-1); box-shadow: none }
+.duo.folding .duo-l { box-shadow: calc(-6 * var(--mm)) 0 calc(10 * var(--mm)) rgba(0,0,0,.35) }
+.duo.folded .cover { opacity: 1 }
+.duo.folded .front { opacity: 0 }
+.duo.folded .duo-r .dscr { visibility: hidden; transition: visibility 0s .75s }
+.desk-hero:not(.lit) .o.duo.folded { filter: drop-shadow(0 0 calc(6 * var(--mm)) rgba(60, 90, 255, .55)) drop-shadow(0 0 calc(26 * var(--mm)) rgba(60, 90, 255, .3)) }
+@media (prefers-reduced-motion: reduce) { .duo-l { transition: none } }
+
+/* the Dock */
+#herowin { bottom: 13% }
+.dock { position: absolute; z-index: 4; left: 50%; bottom: 2.2%; transform: translateX(-50%); display: flex; align-items: flex-end; gap: calc(2 * var(--mm)); padding: calc(1.6 * var(--mm)) calc(2.2 * var(--mm)); border-radius: calc(4.5 * var(--mm)); background: rgba(235, 238, 248, .22); border: 1px solid rgba(255, 255, 255, .28); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); box-shadow: 0 4px 14px rgba(0, 0, 0, .3) }
+.dock-icon { position: relative; width: calc(11 * var(--mm)); height: calc(11 * var(--mm)); min-width: 22px; min-height: 22px; padding: 0; border: 0; background: none; cursor: pointer; transition: transform .2s cubic-bezier(.3, 1.6, .5, 1); transform-origin: bottom center }
+.dock-icon svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)) }
+.dock-icon:hover, .dock-icon:focus-visible { transform: scale(1.3) translateY(-2px) }
+.dock-icon .dot { position: absolute; left: 50%; bottom: calc(-1.6 * var(--mm)); width: 3px; height: 3px; margin-left: -1.5px; border-radius: 50%; background: rgba(255,255,255,.85) }
+.dock-icon.bounce { animation: dockbounce .9s ease-in-out 2 }
+@keyframes dockbounce { 0%, 100% { translate: 0 0 } 35% { translate: 0 calc(-6 * var(--mm)) } 60% { translate: 0 0 } }
+.dock-divider { align-self: stretch; width: 1px; margin: 0 calc(.6 * var(--mm)); background: rgba(255, 255, 255, .45) }
+.stack-fan { position: absolute; z-index: 5; left: 50%; bottom: 17%; display: grid; gap: 6px; justify-items: start; font: 600 max(10px, calc(3.2 * var(--mm))) var(--sans) }
+.stack-fan[hidden] { display: none }
+.stack-fan button { display: flex; align-items: center; gap: 6px; border: 0; background: rgba(30, 30, 34, .78); color: #fff; padding: 4px 10px 4px 4px; border-radius: 999px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.35); animation: fan .3s cubic-bezier(.3, 1.4, .5, 1) backwards }
+.stack-fan button:nth-child(1) { animation-delay: .08s; transform: translateX(10px) } .stack-fan button:nth-child(2) { animation-delay: .04s; transform: translateX(4px) }
+.stack-fan .ic { width: max(18px, calc(6 * var(--mm))); height: max(18px, calc(6 * var(--mm))) }
+@keyframes fan { from { opacity: 0; translate: 0 20px } }
+
+/* Safari window */
+.window.safari { background: #f5f5f7; color: #1d1d1f; padding: 0 !important; justify-content: flex-start; overflow: hidden; left: 8%; right: 8%; top: 9%; bottom: 14% }
+.sf-bar { height: max(26px, calc(9 * var(--mm))); display: flex; align-items: center; justify-content: center; background: #e9e9ec; border-bottom: 1px solid #d4d4d8 }
+.sf-url { font: 500 max(9px, calc(3 * var(--mm))) var(--sans); color: #3a3a3c; background: #fff; padding: 2px 12px; border-radius: 6px; min-width: 50% ; text-align: center }
+.sf-body { flex: 1; overflow: auto; background: #f3f2ef; padding: 4% }
+.sf-card { position: relative; display: grid; justify-items: start; gap: 2px; background: #fff; border-radius: 8px; overflow: hidden; padding: 0 5% 5%; box-shadow: 0 1px 2px rgba(0,0,0,.12); font: 400 max(9px, calc(3.2 * var(--mm)))/1.35 var(--sans) }
+.sf-banner { display: block; width: 110%; margin: 0 -5%; height: max(40px, calc(18 * var(--mm))); background: linear-gradient(120deg, #3a2618, #6b4a2f 50%, #2b2d31) }
+.sf-avatar { width: max(36px, calc(14 * var(--mm))); height: auto; margin-top: calc(-8 * var(--mm)); background: #fff; border-radius: 10px; padding: 3px; box-shadow: 0 1px 3px rgba(0,0,0,.2) }
+.sf-card b { font-size: 1.5em; margin-top: 4px }
+.sf-card > span { color: #555 }
+.sf-btn { margin-top: 8px; background: #0a66c2; color: #fff; text-decoration: none; padding: 5px 14px; border-radius: 999px; font-weight: 700 }
+.sf-card small { color: #777; margin-top: 4px }
+.cover .dp { font-size: calc(19.5 * var(--mm)); letter-spacing: -.01em }

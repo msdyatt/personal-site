@@ -227,6 +227,7 @@
     sd: ['Storage · 15+ years', 'SAM DYATT', 'Seven years at iFixit, then IT for the Better Business Bureau, AMBA, Easy Tiger and Innovative Computing Systems, where I support 65+ law firms.', ['Read the whole card ↓', '#experience']],
     mini: ['Interests', 'A wizard I printed', 'I run tabletop games, write adventures and 3D-print the miniatures. She has better stats than I do.', null],
     hire: ['Work with me', "Let's talk", 'Apps, AI workshops, or IT help for small teams. The first 20-minute call is free.', ['Book a call ↗', CAL]],
+    bottle: ['On the desk', 'Owala FreeSip', "Teal and lime, 32 oz. I don't drink coffee, so this bottle does a lot of the work.", null],
     note: ['A note on the desk', 'psst', 'This site has a terminal. Press ~ on your keyboard, or tap the >_ button up top, then type help.', null]
   };
   const info = $('.info');
@@ -261,8 +262,11 @@
 
   /* ---------- the laptop's desktop: windows, icons and tinsel.app ---------- */
   const heroWin = $('#herowin'), resumeWin = $('#resumewin'), disp = $('#display');
-  const closeWin = (w) => { w.classList.add('min'); setTimeout(() => { if (w === resumeWin) w.hidden = true }, 320) };
-  const openWin = (w) => { w.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => w.classList.remove('min'))) };
+  const closeWin = (w) => { w.classList.add('min'); setTimeout(() => { if (w !== heroWin) w.hidden = true }, 320) };
+  let zTop = 3;
+  const front = (w) => { w.style.zIndex = ++zTop };
+  const openWin = (w) => { w.hidden = false; front(w); requestAnimationFrame(() => requestAnimationFrame(() => w.classList.remove('min'))) };
+  $$('.window').forEach((w) => w.addEventListener('pointerdown', () => front(w)));
   $$('.window .tl').forEach((b) => b.addEventListener('click', (e) => {
     e.stopPropagation();
     const w = b.closest('.window');
@@ -280,6 +284,28 @@
   const setXmas = (on) => { buildXmas(); disp?.classList.toggle('xmas-on', on); $('[data-open="tinsel"]')?.classList.toggle('sel', on); return on };
   $$('.desk-icons .icon').forEach((ic) => ic.addEventListener('click', () => {
     const what = ic.dataset.open;
+    if (what === 'hero') openWin(heroWin);
+    if (what === 'resume') { loadResume(); openWin(resumeWin) }
+    if (what === 'tinsel') setXmas(!disp.classList.contains('xmas-on'));
+  }));
+
+  /* ---------- the Dock ---------- */
+  const safariWin = $('#safariwin'), fan = $('#stackfan');
+  const bounce = (b) => { b.classList.remove('bounce'); void b.offsetWidth; b.classList.add('bounce') };
+  $$('.dock-icon').forEach((b) => b.addEventListener('click', () => {
+    const what = b.dataset.dock;
+    if (what !== 'stack') fan.hidden = true;
+    if (what === 'finder') { closeWin(heroWin); closeWin(resumeWin); closeWin(safariWin); FX.toast('Finder: hero.txt, resume.doc, tinsel.app') }
+    if (what === 'safari') {
+      window.open('https://www.linkedin.com/in/sam-dyatt', '_blank', 'noopener');
+      bounce(b); openWin(safariWin);
+    }
+    if (what === 'stack') fan.hidden = !fan.hidden;
+    if (what === 'trash') FX.toast('The Trash is empty. Nothing on this desk gets thrown away.');
+  }));
+  $$('[data-fan]').forEach((b) => b.addEventListener('click', () => {
+    fan.hidden = true;
+    const what = b.dataset.fan;
     if (what === 'hero') openWin(heroWin);
     if (what === 'resume') { loadResume(); openWin(resumeWin) }
     if (what === 'tinsel') setXmas(!disp.classList.contains('xmas-on'));
@@ -350,7 +376,7 @@
   const KEYS = {
     '~': () => openTerm(), b: FX.bees, p: FX.panic, q: FX.quit, m: FX.matrix, f: FX.flip, space: FX.shake,
     d: () => { showInfo('d20', 'Roll for a fact', roll(), null) }, l: () => lightSwitch.click(), t: () => setXmas(!disp.classList.contains('xmas-on')),
-    h: () => openWin(heroWin), r: () => { loadResume(); openWin(resumeWin) }, g: () => openGuide(), esc: () => { clearFx(); closeTerm(); disp.classList.remove('off') },
+    h: () => openWin(heroWin), r: () => { loadResume(); openWin(resumeWin) }, g: () => setFold(!duoEl.classList.contains('folded')), esc: () => { clearFx(); closeTerm(); disp.classList.remove('off') },
     w: () => FX.toast('hi. this keyboard works. try b, m, p, q, f.'), s: () => setSeason(['winter', 'spring', 'summer', 'fall'][(['winter', 'spring', 'summer', 'fall'].indexOf(season) + 1) % 4])
   };
   Object.assign(KEYS, KEYS2);
@@ -407,9 +433,19 @@
     if (kpos === konami.length) { kpos = 0; snowDay() }
   });
 
-  /* ---------- the Duo ---------- */
+  /* ---------- the Duo folds to its outside display ---------- */
   const duoEl = $('#duo');
-  const openGuide = () => showInfo(...K.guide);
+  let foldT;
+  const setFold = (f) => {
+    if (!duoEl) return;
+    duoEl.classList.add('folding'); clearTimeout(foldT); foldT = setTimeout(() => duoEl.classList.remove('folding'), 760);
+    duoEl.classList.toggle('folded', f);
+    duoEl.setAttribute('aria-label', f ? 'iPhone Duo, folded: click to open' : 'iPhone Duo: click to fold');
+    $('.tip', duoEl).textContent = f ? "Don't panic · click to open" : 'The Guide · click to fold';
+    if (!f) showInfo(...K.guide);
+  };
+  duoEl?.addEventListener('click', () => setFold(!duoEl.classList.contains('folded')));
+  const openGuide = () => setFold(false);
 
   /* ---------- headline word ---------- */
   const words = ['fix', 'teach', 'debug', 'ship', 'print', 'untangle'];
