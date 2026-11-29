@@ -38,6 +38,8 @@
   .dl { float: right; font: 500 9pt "IBM Plex Mono", monospace; color: var(--accent) }
   @media print { .back, .dl { display: none } .page { padding: 0 } body { background: #fff; color: #121212 } }
   h2 { break-after: avoid }
+  .page-two-header { display: none }
+  @media print { .page-two-start { break-before: page } .continued { margin-top: 8px } .page-two-header { display:flex; justify-content:space-between; align-items:baseline; border-bottom:1px solid var(--line); padding-bottom:6px; font-size:9pt; letter-spacing:.02em } .page-two-header span { font:500 8pt "IBM Plex Mono",monospace; color:var(--muted) } }
   .embed .back, .embed .dl { display: none }
   .embed .page { padding: 18px 16px }
   @page { size: letter; margin: .5in .55in }
@@ -73,6 +75,7 @@
     <li>Automated onboarding and offboarding with PowerShell, later used across all systems</li>
     <li>Built training and self-help resources for staff and members</li>
     <li>Strengthened network security policies (SonicWall, Meraki)</li></ul></div>
+  <div class="page-two-start"><div class="page-two-header"><strong>sam dyatt</strong><span>Résumé · 2</span></div><h2 class="continued">Experience (continued)</h2></div>
   <div class="job"><div class="job-head"><b>iFixit</b><span>2010 – 2017</span></div><p class="title">Technical Support Team Lead</p><ul>
     <li>Taught device repair through community outreach programs, including international travel</li>
     <li>Mentored junior technicians and handled complex escalations, especially Mac and iOS</li>
