@@ -494,7 +494,7 @@ section { padding: 96px 0 }
 @media (max-width: 760px) {
   /* phones: the laptop on top, the rest of the desk below it, same real-world scale */
   .desk-hero { --mm: calc(100vw / 333) }
-  .scene { width: calc(333 * var(--mm)); height: calc(1110 * var(--mm)); margin: 0 }
+  .scene { width: calc(333 * var(--mm)); height: calc(1195 * var(--mm)); margin: 0 }
   .macbook { left: calc(18 * var(--mm)); top: calc(70 * var(--mm)) }
   .o { left: calc(var(--px, var(--x)) * var(--mm)); top: calc(var(--py, var(--y)) * var(--mm)); width: calc(var(--pw, var(--w)) * var(--mm)); transform: rotate(var(--pr, var(--r, 0deg))) }
   .o:hover, .o:focus-visible { transform: rotate(var(--pr, var(--r, 0deg))) }
@@ -678,3 +678,527 @@ section { padding: 96px 0 }
 .sf-btn { margin-top: 8px; background: #0a66c2; color: #fff; text-decoration: none; padding: 5px 14px; border-radius: 999px; font-weight: 700 }
 .sf-card small { color: #777; margin-top: 4px }
 .cover .dp { font-size: calc(19.5 * var(--mm)); letter-spacing: -.01em }
+
+/* ===== TARDIS ===== */
+.tardis svg { overflow: visible }
+.o.tardis.vworp { animation: vworp 2.6s ease-in-out }
+@keyframes vworp { 0% { opacity: 1 } 15% { opacity: .15 } 25% { opacity: .8 } 40% { opacity: .05 } 50% { opacity: .6 } 62% { opacity: 0 } 74% { opacity: .5 } 84% { opacity: .1 } 100% { opacity: 1 } }
+.o.tardis.vworp .td-glow { animation: lamp .65s ease-in-out 4 }
+@keyframes lamp { 50% { opacity: .9 } }
+@media (prefers-reduced-motion: reduce) { .o.tardis.vworp { animation: none } }
+
+
+/* ===== the Veritas notebook, open (an A5 spread is 296 x 210 mm) ===== */
+.nb-open { position: absolute; z-index: 16; left: calc(22 * var(--mm)); top: calc(302 * var(--mm)); width: calc(296 * var(--mm)); height: calc(210 * var(--mm)); transform: rotate(-2deg); cursor: pointer; filter: drop-shadow(calc(2 * var(--mm)) calc(4 * var(--mm)) calc(3 * var(--mm)) rgba(0,0,0,.45)) drop-shadow(calc(8 * var(--mm)) calc(16 * var(--mm)) calc(18 * var(--mm)) rgba(20,10,0,.35)); animation: nb-lift .45s cubic-bezier(.3, 1.2, .5, 1) }
+.nb-open[hidden] { display: none }
+@keyframes nb-lift { from { transform: rotate(-6deg) translateY(calc(-30 * var(--mm))) scale(.92); opacity: 0 } }
+.nb-page { position: absolute; top: 0; bottom: 0; width: 50%; background: #fbf7ec repeating-linear-gradient(180deg, transparent 0 calc(7.2 * var(--mm)), rgba(58, 110, 180, .22) calc(7.2 * var(--mm)) calc(7.45 * var(--mm))); background-position: 0 calc(14 * var(--mm)) }
+.nb-right { right: 0; border-radius: 0 calc(5 * var(--mm)) calc(5 * var(--mm)) 0; box-shadow: inset calc(6 * var(--mm)) 0 calc(6 * var(--mm)) -calc(4 * var(--mm)) rgba(0,0,0,.15) }
+.nb-left { left: 0; width: 100%; border-radius: calc(5 * var(--mm)) 0 0 calc(5 * var(--mm)) }
+.nb-right::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(10 * var(--mm)); background: linear-gradient(90deg, rgba(0,0,0,.14), transparent); border-radius: inherit }
+.nb-left::after { content: ""; position: absolute; inset: 0 0 0 auto; width: calc(10 * var(--mm)); background: linear-gradient(270deg, rgba(0,0,0,.16), transparent) }
+.nb-text { position: absolute; inset: calc(10 * var(--mm)) calc(12 * var(--mm)) calc(8 * var(--mm)) calc(14 * var(--mm)); font: 600 calc(6.1 * var(--mm))/calc(7.45 * var(--mm)) var(--hand); color: #20375a; text-align: left }
+.nb-text ul { list-style: none; margin: 0; padding: 0 }
+.nb-text li { position: relative; padding-left: calc(6 * var(--mm)) }
+.nb-text li::before { content: "✓"; position: absolute; left: 0; color: #c0392b; font-size: .9em }
+.nb-title { margin: 0; font-size: calc(11 * var(--mm)); line-height: calc(11 * var(--mm)); color: #1f3550 }
+.nb-sub, .nb-h { margin: 0 0 calc(2 * var(--mm)); color: #b5462b }
+.nb-h { margin-top: calc(1 * var(--mm)) }
+.nb-foot { margin: calc(3 * var(--mm)) 0 0; color: #b5462b }
+.nb-link { display: inline-block; color: #1f3550; font-weight: 700; text-decoration: underline; text-decoration-color: #b5462b }
+.nb-flip { position: absolute; top: 0; bottom: 0; right: 0; width: 50%; transform-origin: left center; transform: scaleX(-1); animation: nb-flip .7s cubic-bezier(.5, 0, .3, 1) .15s backwards }
+@keyframes nb-flip { from { transform: scaleX(1) } }
+.nb-face { position: absolute; inset: 0 }
+.nb-front { border-radius: calc(2 * var(--mm)) calc(5 * var(--mm)) calc(5 * var(--mm)) calc(2 * var(--mm)); overflow: hidden; opacity: 0; animation: nb-front .7s step-end .15s backwards }
+@keyframes nb-front { from { opacity: 1 } 50% { opacity: 0 } }
+.nb-front .cover, .nb-front .band, .nb-front .label { position: absolute }
+.nb-front .cover { inset: 0; background-color: #20375a }
+.nb-front .band { top: 0; bottom: 0; right: calc(16 * var(--mm)); width: calc(4 * var(--mm)); background: #121c2b }
+.nb-front .label { left: calc(24 * var(--mm)); right: calc(30 * var(--mm)); top: calc(62 * var(--mm)); background: #fbf7ec; padding: calc(3 * var(--mm)); border-radius: calc(1.5 * var(--mm)) }
+.nb-front .label img { width: 100% }
+.nb-back { transform: scaleX(-1) }
+.nb-gutter { position: absolute; top: 0; bottom: 0; left: calc(50% - .5px); width: 1px; background: rgba(0,0,0,.25) }
+.nb-ribbon { position: absolute; top: calc(-4 * var(--mm)); bottom: calc(-16 * var(--mm)); left: calc(50% + 4 * var(--mm)); width: calc(4.5 * var(--mm)); background: linear-gradient(90deg, #8f3320, #b5462b 50%, #8f3320); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 94%, 0 100%); opacity: .95 }
+.nb-close { position: absolute; top: calc(-9 * var(--mm)); right: 0; border: 0; border-radius: 999px; background: rgba(20, 20, 24, .8); color: #fff; font: 600 12px var(--mono); padding: 4px 10px; cursor: pointer }
+.notebook.lifted { opacity: 0; pointer-events: none }
+
+@media (prefers-reduced-motion: reduce) { .nb-open, .nb-flip, .nb-front { animation: none } }
+.nb-back { animation: nb-backin .7s step-end .15s backwards }
+@keyframes nb-backin { from { opacity: 0 } 50% { opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .nb-back { animation: none } }
+/* notebook handwriting: bigger, sitting on the ruled lines (10 mm ruling) */
+.nb-page { background: #fbf7ec repeating-linear-gradient(180deg, transparent 0 calc(9.7 * var(--mm)), rgba(58, 110, 180, .25) calc(9.7 * var(--mm)) calc(10 * var(--mm))); background-position: 0 calc(12.6 * var(--mm)) }
+.nb-text { inset: calc(13.2 * var(--mm)) calc(10 * var(--mm)) calc(6 * var(--mm)) calc(13 * var(--mm)); font-size: calc(7.4 * var(--mm)); line-height: calc(10 * var(--mm)) }
+.nb-title { font-size: calc(10.5 * var(--mm)); line-height: calc(10 * var(--mm)) }
+.nb-sub, .nb-h { margin: 0 }
+.nb-foot { margin: 0 }
+.nb-left::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(10 * var(--mm)); width: 1px; background: rgba(200, 70, 60, .35) }
+
+/* notebook: neater handwriting, grouped list, pencil sketches in the margins */
+.nb-text { font: 400 calc(7.6 * var(--mm))/calc(10 * var(--mm)) "Patrick Hand", var(--hand); color: #1f3550; inset: calc(12.9 * var(--mm)) calc(12 * var(--mm)) auto calc(15 * var(--mm)) }
+.nb-text li { padding-left: calc(6.5 * var(--mm)) }
+.nb-text li::before { content: "–"; color: #9aa6b8; font-size: 1em }
+.nb-title { font: 400 calc(11 * var(--mm))/calc(10 * var(--mm)) "Patrick Hand", var(--hand); color: #1f3550 }
+.nb-sub { color: #8a94a3; font-size: calc(6.4 * var(--mm)) }
+.nb-h { color: #b5462b; font-size: calc(6.2 * var(--mm)); letter-spacing: .08em; text-transform: uppercase; margin-top: calc(0 * var(--mm)) }
+.nb-left .nb-h { margin-top: calc(10 * var(--mm)) }
+.nb-right .nb-h + ul + .nb-h { margin-top: calc(10 * var(--mm)) }
+.nb-link { margin-top: calc(10 * var(--mm)); font-size: calc(6.6 * var(--mm)) }
+.nb-foot { display: none }
+.sketch { position: absolute; overflow: visible; pointer-events: none }
+.sketch .pencil { fill: none; stroke: #5d6168; stroke-width: .9; stroke-linecap: round; stroke-linejoin: round; opacity: .62 }
+.sketch .pencil.soft { stroke-width: .6; opacity: .3 }
+.sk-sd { left: calc(16 * var(--mm)); bottom: calc(16 * var(--mm)); width: calc(24 * var(--mm)); transform: rotate(-6deg) }
+.sk-arrow { left: calc(42 * var(--mm)); bottom: calc(32 * var(--mm)); width: calc(18 * var(--mm)) }
+.sk-window { right: calc(46 * var(--mm)); bottom: calc(12 * var(--mm)); width: calc(44 * var(--mm)); transform: rotate(2deg) }
+.sk-lamp { right: calc(14 * var(--mm)); bottom: calc(18 * var(--mm)); width: calc(22 * var(--mm)); transform: rotate(-4deg) }
+.sk-note { position: absolute; margin: 0; font: 400 calc(5.2 * var(--mm))/1.15 "Patrick Hand", var(--hand); color: #6d727a; transform: rotate(-4deg) }
+.sk-note-sd { left: calc(62 * var(--mm)); bottom: calc(30 * var(--mm)) }
+.sk-note-win { right: calc(50 * var(--mm)); bottom: calc(4 * var(--mm)); transform: rotate(1deg) }
+.sk-note-lamp { right: calc(14 * var(--mm)); bottom: calc(10 * var(--mm)); transform: rotate(-3deg) }
+
+/* ---------- TARDIS: a trip to 2003 ---------- */
+.era-only { display: none }
+.y2k .era-only { display: block }
+.y2k .desk-icons .era-only { display: grid }
+.y2k .o.duo, .y2k .o.bottle, .y2k .o.seasonal { display: none }
+.tt-flash { position: absolute; inset: 0; z-index: 30; pointer-events: none; opacity: 0; background: radial-gradient(circle calc(260 * var(--mm)) at var(--fx, 95%) var(--fy, 18%), rgba(235, 244, 255, .96), rgba(90, 140, 235, .55) 35%, rgba(20, 50, 140, .0) 75%) }
+.tt-flash.go { animation: ttflash 1.5s ease-in-out }
+@keyframes ttflash { 0% { opacity: 0 } 40% { opacity: 1 } 55% { opacity: 1 } 100% { opacity: 0 } }
+/* the desk: honey maple laminate from an office supply store */
+.y2k .desk-hero { background-color: #b8854f;
+  background-image:
+    linear-gradient(100deg, rgba(255,255,255,.08), transparent 30%, rgba(255,255,255,.05) 60%, transparent 80%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='700'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0012 .045' numOctaves='4' seed='23'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .26 0 0 0 0 .1 0 0 0 .45 0'/%3E%3C/filter%3E%3Crect width='1600' height='700' filter='url(%23g)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #c99662, #b17e49) !important;
+  background-size: auto, 1600px 700px, auto !important }
+.y2k .mat { opacity: 0 }
+/* the laptop: a white iBook */
+.y2k .desk-hero .macbook { --case-1: #f8f8f6; --case-2: #e6e6e3; --case-edge: #cfcfcb; --key: #fdfdfc; --key-edge: #d2d2cf; --legend: #4b4b4b; --pad: #ecece9 }
+.y2k .desk-hero .macbook .lid, .y2k .desk-hero:not(.lit) .macbook .lid { padding: calc(6 * var(--mm)) calc(29 * var(--mm)) calc(9 * var(--mm)); border-radius: calc(6 * var(--mm)) calc(6 * var(--mm)) calc(1.5 * var(--mm)) calc(1.5 * var(--mm)); background: linear-gradient(180deg, #fbfbfa, #ebebe8); box-shadow: inset 0 0 0 calc(.5 * var(--mm)) #d2d2ce, inset 0 0 0 calc(2 * var(--mm)) rgba(255,255,255,.7), calc(1 * var(--mm)) calc(3 * var(--mm)) calc(5 * var(--mm)) rgba(60,30,0,.4) }
+.y2k .desk-hero:not(.lit) .macbook .lid { box-shadow: inset 0 0 0 calc(.5 * var(--mm)) #d2d2ce, 0 0 calc(40 * var(--mm)) rgba(120, 170, 255, .3), 0 0 calc(100 * var(--mm)) rgba(120, 170, 255, .14) }
+.y2k .macbook .lid::after { content: "iBook"; position: absolute; left: 50%; bottom: calc(2.6 * var(--mm)); transform: translateX(-50%); font: 600 calc(3.4 * var(--mm))/1 "Lucida Grande", "Lucida Sans Unicode", Geneva, Verdana, sans-serif; color: #a3a6a9; letter-spacing: .02em }
+.y2k .display { box-shadow: 0 0 0 calc(.9 * var(--mm)) #b3b6b9 !important; border-radius: calc(.8 * var(--mm)); font-family: "Lucida Grande", "Lucida Sans Unicode", Geneva, Verdana, sans-serif;
+  background: radial-gradient(ellipse 140% 55% at 20% 108%, rgba(150, 210, 255, .6), transparent 60%), radial-gradient(ellipse 80% 35% at 85% -5%, rgba(140, 200, 255, .5), transparent 60%), linear-gradient(162deg, transparent 38%, rgba(190, 228, 255, .34) 47%, transparent 58%), linear-gradient(150deg, transparent 55%, rgba(160, 215, 255, .22) 62%, transparent 70%), linear-gradient(180deg, #4a8be0, #1c4ea8) }
+.y2k .macbook .cam { display: none }
+.y2k .desk-hero .macbook .deck { background: linear-gradient(180deg, #dcdcd8 0 calc(3.5 * var(--mm)), var(--case-1) calc(3.5 * var(--mm)), var(--case-2)) }
+.y2k .macbook .pad { left: calc(117 * var(--mm)); width: calc(63 * var(--mm)); top: calc(124 * var(--mm)); height: calc(45 * var(--mm)); border-radius: calc(2 * var(--mm)); background: linear-gradient(180deg, #e7e7e4, #dadad6) }
+.y2k .macbook .pad::after { content: ""; position: absolute; left: calc(-5 * var(--mm)); right: calc(-5 * var(--mm)); top: calc(100% + 3 * var(--mm)); height: calc(12 * var(--mm)); border-radius: calc(1.5 * var(--mm)) calc(1.5 * var(--mm)) calc(5 * var(--mm)) calc(5 * var(--mm)); background: linear-gradient(180deg, #f5f5f3, #dfdfdb); box-shadow: inset 0 0 0 calc(.3 * var(--mm)) rgba(0,0,0,.14), inset 0 calc(.5 * var(--mm)) 0 rgba(255,255,255,.8) }
+/* Mac OS X Panther */
+.y2k .menubar { height: calc(5.4 * var(--mm)); color: #111; font: 400 max(8px, calc(2.8 * var(--mm)))/1 "Lucida Grande", "Lucida Sans Unicode", Geneva, Verdana, sans-serif; background: repeating-linear-gradient(0deg, rgba(0,0,0,.03) 0 1px, transparent 1px 2px), linear-gradient(180deg, #fdfdfd, #e2e2e2); box-shadow: 0 1px 2px rgba(0,0,0,.35); z-index: 3 }
+.y2k .menubar span:first-child { font-size: 0; display: flex; align-items: center; white-space: nowrap }
+.y2k .menubar span:first-child::before { content: "TextEdit"; font-size: max(8px, calc(2.8 * var(--mm))); font-weight: 700; padding-left: calc(5.6 * var(--mm)); line-height: calc(3.1 * var(--mm)); background-size: calc(2.6 * var(--mm)) calc(3.1 * var(--mm)) !important; background-position: left center !important; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop stop-color='%2379b6ff'/%3E%3Cstop offset='1' stop-color='%23175fd0'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23a)' d='M16.5%2012.7c0-2.6%202.1-3.8%202.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8%200-2-.9-3.4-.9-1.7%200-3.3%201-4.2%202.6-1.8%203.1-.5%207.7%201.3%2010.2.9%201.2%201.9%202.6%203.2%202.6%201.3-.1%201.8-.8%203.3-.8s2%20.8%203.4.8c1.4%200%202.3-1.3%203.1-2.5%201-1.4%201.4-2.8%201.4-2.9%200%200-2.7-1-2.7-4.1zM14%205.1c.7-.9%201.2-2%201-3.2-1%200-2.3.7-3%201.6-.7.8-1.2%202-1.1%203.1%201.2.1%202.3-.6%203.1-1.5z'/%3E%3C/svg%3E") center / contain no-repeat }
+.y2k .menubar span:first-child::after { content: "File   Edit   Format   Window   Help"; white-space: pre; font-size: max(8px, calc(2.8 * var(--mm))); font-weight: 400; margin-left: calc(3.4 * var(--mm)) }
+.y2k .display .window { background: linear-gradient(180deg, #ededed, #cdcdcd) 0 0 / 100% max(22px, calc(10 * var(--mm))) no-repeat, #fff; color: #111; border-radius: calc(1.4 * var(--mm)) calc(1.4 * var(--mm)) 2px 2px; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 calc(3 * var(--mm)) calc(10 * var(--mm)) rgba(0, 20, 60, .5), 0 0 0 1px rgba(0,0,0,.28) }
+.y2k #herowin::before { content: "hero.txt"; position: absolute; top: 0; left: 0; right: 0; height: max(22px, calc(10 * var(--mm))); display: grid; place-items: center; font: 400 max(9px, calc(3 * var(--mm)))/1 "Lucida Grande", Geneva, Verdana, sans-serif; color: #222; border-bottom: 1px solid #9c9c9c }
+.y2k .window h1 { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 700; letter-spacing: -.02em; color: #111; font-size: max(20px, calc(14.5 * var(--mm))) }
+.y2k .window h1 .swap { color: #1d5fd0 }
+.y2k .window p { color: #333; font-family: "Lucida Grande", Geneva, Verdana, sans-serif; font-size: max(11px, calc(4.8 * var(--mm))) }
+.y2k .window .hint { color: #777; font-family: Monaco, "Courier New", monospace }
+.y2k .window .btn { border-radius: 999px; font-family: "Lucida Grande", Geneva, Verdana, sans-serif; font-weight: 400; color: #08254a; border: 1px solid #2a5fa8; background: linear-gradient(180deg, #dcecff 0%, #8ec2fb 46%, #4b93ec 54%, #9ad0ff 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 1px 2px rgba(0,0,0,.3) }
+.y2k .window .btn.ghost { color: #111; border-color: #8c8c8c; background: linear-gradient(180deg, #ffffff 0%, #f1f1f1 46%, #dcdcdc 54%, #f6f6f6 100%) }
+.y2k .tl.red { background: radial-gradient(circle at 50% 26%, rgba(255,255,255,.95) 0 16%, rgba(255,255,255,0) 42%), radial-gradient(circle at 50% 80%, #ffb1a3, #e3361f 55%, #9b1608) }
+.y2k .tl.yellow { background: radial-gradient(circle at 50% 26%, rgba(255,255,255,.95) 0 16%, rgba(255,255,255,0) 42%), radial-gradient(circle at 50% 80%, #ffe08a, #f0a30c 55%, #a26600) }
+.y2k .tl.green { background: radial-gradient(circle at 50% 26%, rgba(255,255,255,.95) 0 16%, rgba(255,255,255,0) 42%), radial-gradient(circle at 50% 80%, #b6f29b, #43b523 55%, #1e6e0c) }
+.y2k .tl { box-shadow: inset 0 0 0 .6px rgba(0,0,0,.45), 0 .5px 1px rgba(0,0,0,.3) }
+.y2k .dock { bottom: 0; border-radius: calc(2.2 * var(--mm)) calc(2.2 * var(--mm)) 0 0; background: rgba(255, 255, 255, .42); border: 1px solid rgba(255, 255, 255, .75); border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 6px rgba(0, 30, 80, .25) }
+.y2k .dock-icon .dot { width: 0; height: 0; border-radius: 0; background: none; border-left: 3px solid transparent; border-right: 3px solid transparent; border-bottom: 4px solid #111; margin-left: -3px; bottom: calc(-1.4 * var(--mm)) }
+.y2k .dock-divider { background: repeating-linear-gradient(180deg, rgba(0,0,0,.45) 0 2px, transparent 2px 4px) }
+.y2k .icon { font-family: "Lucida Grande", Geneva, Verdana, sans-serif; font-weight: 700 }
+.icon.hd { cursor: default }
+/* Panther boot: grey apple, spinning gear */
+.boot { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; align-content: center; gap: calc(8 * var(--mm)); background: #d7d8da; opacity: 0; pointer-events: none }
+.boot svg { width: calc(18 * var(--mm)); fill: #8d9094 }
+.boot .spin { width: calc(7 * var(--mm)); height: calc(7 * var(--mm)); border-radius: 50%; background: conic-gradient(#555 0 8%, transparent 8% 12.5%, #666 12.5% 20.5%, transparent 20.5% 25%, #777 25% 33%, transparent 33% 37.5%, #888 37.5% 45.5%, transparent 45.5% 50%, #999 50% 58%, transparent 58% 62.5%, #aaa 62.5% 70.5%, transparent 70.5% 75%, #bbb 75% 83%, transparent 83% 87.5%, #ccc 87.5% 95.5%, transparent 95.5%); -webkit-mask: radial-gradient(closest-side, transparent 45%, #000 48%); mask: radial-gradient(closest-side, transparent 45%, #000 48%); animation: bootspin 1s steps(8) infinite }
+.display.booting .boot { animation: boot 1.9s ease forwards }
+@keyframes boot { 0%, 75% { opacity: 1 } 100% { opacity: 0 } }
+@keyframes bootspin { to { transform: rotate(360deg) } }
+/* the iPod and the mix CD */
+.o.ipod { z-index: 6; filter: drop-shadow(calc(.6 * var(--mm)) calc(1.2 * var(--mm)) calc(1.2 * var(--mm)) rgba(60, 30, 0, .4)) }
+.desk-hero:not(.lit) .o.ipod .ip-lcd-ink { filter: none }
+.desk-hero:not(.lit) .o.ipod { z-index: 12; filter: drop-shadow(0 0 calc(5 * var(--mm)) rgba(150, 200, 255, .5)) }
+.desk-hero:not(.lit) .o.ipod .ip-glyph { fill: #ff5a3c }
+.o.cd { aspect-ratio: 1; z-index: 3 }
+.cd-disc { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(closest-side, transparent 0 12.5%, rgba(220,225,230,.55) 13% 27%, rgba(150,155,160,.5) 27.5% 28.5%, transparent 29%), conic-gradient(from 30deg, #e3e6ea, #c6ccd3, #f2f3f5, #b7bdc4, #e9ebee, #cfd4da, #f4f5f7, #bfc5cc, #e3e6ea);
+  -webkit-mask: radial-gradient(closest-side, transparent 12.5%, #000 13%); mask: radial-gradient(closest-side, transparent 12.5%, #000 13%);
+  box-shadow: inset 0 0 0 calc(.6 * var(--mm)) rgba(120, 125, 130, .5) }
+.o.cd::before { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: calc(.6 * var(--mm)) calc(1.2 * var(--mm)) calc(1.6 * var(--mm)) rgba(60, 30, 0, .45) }
+.cd-ink { position: absolute; top: 9%; left: 0; right: 0; text-align: center; font: 700 calc(12 * var(--mm))/1 Caveat, "Marker Felt", cursive; color: #1b1b1b; transform: rotate(-6deg) }
+.cd-ink small { display: block; font-size: .5em; font-weight: 600; margin-top: calc(1 * var(--mm)) }
+@media (prefers-reduced-motion: reduce) { .tt-flash.go, .display.booting .boot { animation: none } }
+
+/* notebook, take 3: ballpoint handwriting, uneven lines, pencil wireframes of the real portal */
+.nb-text { font: 400 calc(9.6 * var(--mm))/calc(10 * var(--mm)) "Nanum Pen Script", var(--hand); color: #26367a; letter-spacing: .01em }
+.nb-text li { padding-left: calc(6 * var(--mm)) }
+.nb-text li::before { content: "-"; color: #26367a; opacity: .8 }
+.nb-text li:nth-child(2n) { transform: translateX(calc(.4 * var(--mm))) rotate(-.6deg) }
+.nb-text li:nth-child(3n) { transform: translateY(calc(-.3 * var(--mm))) rotate(.5deg) }
+.nb-text li:nth-child(5n) { transform: translateX(calc(-.3 * var(--mm))) rotate(-.3deg) }
+.nb-title { font: 400 calc(14 * var(--mm))/calc(10 * var(--mm)) "Nanum Pen Script", var(--hand); color: #1f2c66; transform: rotate(-1.2deg); transform-origin: left }
+.nb-sub { font-size: calc(8.4 * var(--mm)); color: #6a7290 }
+.nb-h { font-size: calc(9 * var(--mm)); letter-spacing: 0; text-transform: none; color: #b8382a; display: inline-block; background: linear-gradient(#b8382a, #b8382a) 0 88% / 100% calc(.35 * var(--mm)) no-repeat; transform: rotate(-.8deg) }
+.nb-link { font: 400 calc(9 * var(--mm))/calc(10 * var(--mm)) "Nanum Pen Script", var(--hand) }
+.sketch .pencil { stroke: #4f535a; stroke-width: .45; opacity: .7 }
+.sketch .pencil.soft { stroke-width: .3; opacity: .4 }
+.sketch .lbl { font-family: "Nanum Pen Script", var(--hand); fill: #4f535a; opacity: .78; stroke: none }
+.sketch .lbl.ink { fill: #3e4249; opacity: .85 }
+.sk-portal { left: calc(12 * var(--mm)); bottom: calc(7 * var(--mm)); width: calc(82 * var(--mm)); transform: rotate(-1.5deg) }
+.sk-phone { left: calc(16 * var(--mm)); bottom: calc(8 * var(--mm)); width: calc(37 * var(--mm)); transform: rotate(2.5deg) }
+.sk-note { font: 400 calc(7.2 * var(--mm))/1.05 "Nanum Pen Script", var(--hand); color: #5a5e66 }
+.sk-note-portal { right: calc(10 * var(--mm)); bottom: calc(40 * var(--mm)); transform: rotate(3deg) }
+.sk-arrow3 { right: calc(36 * var(--mm)); bottom: calc(30 * var(--mm)); width: calc(16 * var(--mm)); transform: rotate(10deg) }
+.sk-note-pay { right: calc(9 * var(--mm)); bottom: calc(14 * var(--mm)); transform: rotate(-4deg) }
+.sk-note-phone { left: calc(62 * var(--mm)); bottom: calc(46 * var(--mm)); transform: rotate(-3deg) }
+.sk-arrow2 { display: none }
+.sk-note-dues { left: calc(60 * var(--mm)); bottom: calc(16 * var(--mm)); transform: rotate(2deg) }
+.sk-phone { width: calc(40 * var(--mm)) }
+.sk-note-phone { left: calc(64 * var(--mm)) }
+.sk-note-dues { left: calc(63 * var(--mm)) }
+.y2k #herowin { justify-content: flex-start; padding-top: max(30px, calc(14 * var(--mm))) !important }
+@media (max-width: 760px) { .y2k .window h1 { font-size: 15px; margin-bottom: 6px } .y2k .window .btn { padding: 4px 11px; font-size: 11px } .y2k .window .hint { font-size: 9px } }
+
+/* notebook opens close to you: big, centred, steady */
+.nb-open { --mm: min(calc((100vw - 24px) / 296), calc((100svh - 90px) / 210)); position: fixed; z-index: 160; left: 50%; top: 50%; margin: 0; width: calc(296 * var(--mm)); height: calc(210 * var(--mm)); transform: translate(-50%, -46%); filter: none; box-shadow: 0 0 0 200vmax rgba(14, 10, 6, .62), 0 calc(6 * var(--mm)) calc(24 * var(--mm)) rgba(0, 0, 0, .5); border-radius: calc(5 * var(--mm)); animation: nb-near .3s ease-out }
+@keyframes nb-near { from { opacity: 0; transform: translate(-50%, -46%) scale(.82) } }
+.nb-close { top: auto; bottom: calc(100% + 8px); font-size: 13px; padding: 6px 12px }
+@media (prefers-reduced-motion: reduce) { .nb-open { animation: none } }
+
+/* the SD card logo: drag it from the header into the laptop */
+.logo { touch-action: none }
+.sd-ghost { position: fixed; z-index: 300; pointer-events: none; width: 36px; transform: translate(-50%, -50%) rotate(-8deg); filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); transition: width .25s }
+.sd-ghost svg { width: 100%; height: auto; display: block }
+.sd-ghost.over { width: 46px }
+.sd-ghost.in { transition: left .45s cubic-bezier(.5, 0, .3, 1), top .45s cubic-bezier(.5, 0, .3, 1), width .45s, opacity .45s .2s; width: 14px; opacity: 0 }
+.macbook.sd-target .lid { outline: 3px dashed rgba(255, 90, 31, .8); outline-offset: 4px }
+.sdvol { animation: sd-pop .5s cubic-bezier(.3, 1.6, .5, 1) }
+@keyframes sd-pop { from { transform: scale(.2); opacity: 0 } }
+.sdvol .ic { width: max(22px, calc(10 * var(--mm))) }
+.window.finder { background: #f6f6f7; color: #1d1d1f; padding: max(28px, calc(12 * var(--mm))) 4% 4% !important; justify-content: flex-start; left: 12%; right: 16%; top: 14%; bottom: 16%; overflow: auto; -webkit-backdrop-filter: none; backdrop-filter: none }
+.window.finder .doc-title { position: absolute; top: max(6px, calc(2.6 * var(--mm))); left: 0; right: 0; text-align: center; font: 600 max(9px, calc(3 * var(--mm))) var(--sans); color: #3a3a3c; pointer-events: none }
+.fd-bar { font: 400 max(8px, calc(2.6 * var(--mm))) var(--sans) !important; color: #8a8a8e !important; margin: 0 0 3% !important; text-align: center }
+.fd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4% 2% }
+.fd-grid > * { display: grid; justify-items: center; gap: 4px; background: none; border: 0; padding: 4px; color: #1d1d1f; text-decoration: none; font: 500 max(9px, calc(2.9 * var(--mm)))/1.15 var(--sans); cursor: pointer; border-radius: 6px; text-align: center }
+.fd-grid > *:hover, .fd-grid > *:focus-visible { background: rgba(47, 111, 228, .14) }
+.fd-grid .fi { width: max(24px, calc(11 * var(--mm))); height: max(24px, calc(11 * var(--mm))); object-fit: contain; border-radius: 22% }
+.y2k .now-only { display: none !important }
+
+/* ---------- 2003, round two: a Blueberry clamshell iBook ---------- */
+.y2k .macbook { --rim-1: #6cc6ea; --rim-2: #1f86bd; --case-1: #f3f7f9; --case-2: #e3ebef; --key: #fbfdfe; --key-edge: #c9d6dd; --legend: #44505a; --pad: #e9eff2 }
+.y2k .desk-hero .macbook .lid, .y2k .desk-hero:not(.lit) .macbook .lid { padding: calc(9 * var(--mm)) calc(30 * var(--mm)) calc(13 * var(--mm)); border-radius: calc(26 * var(--mm)) calc(26 * var(--mm)) calc(3 * var(--mm)) calc(3 * var(--mm));
+  background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.5), transparent 60%), linear-gradient(180deg, #f6fafb, #e6eef2);
+  box-shadow: inset 0 0 0 calc(5 * var(--mm)) var(--rim-2), inset 0 0 0 calc(6.4 * var(--mm)) rgba(108, 198, 234, .85), inset 0 calc(1.5 * var(--mm)) calc(3 * var(--mm)) calc(5 * var(--mm)) rgba(255,255,255,.6), calc(1 * var(--mm)) calc(3 * var(--mm)) calc(6 * var(--mm)) rgba(40, 20, 0, .45) }
+.y2k .desk-hero:not(.lit) .macbook .lid { box-shadow: inset 0 0 0 calc(5 * var(--mm)) var(--rim-2), inset 0 0 0 calc(6.4 * var(--mm)) rgba(108, 198, 234, .85), 0 0 calc(40 * var(--mm)) rgba(90, 190, 255, .35), 0 0 calc(100 * var(--mm)) rgba(90, 190, 255, .15) }
+.y2k .macbook .lid::after { content: "iBook"; color: #2a87b8; bottom: calc(4 * var(--mm)); font-size: calc(3.6 * var(--mm)) }
+.y2k .display { box-shadow: 0 0 0 calc(1.2 * var(--mm)) #8fa3ad, 0 0 0 calc(2.6 * var(--mm)) #dfe8ec !important; border-radius: calc(1.2 * var(--mm)) }
+.y2k .desk-hero .macbook .deck { border-radius: calc(4 * var(--mm)) calc(4 * var(--mm)) calc(44 * var(--mm)) calc(44 * var(--mm)); background: radial-gradient(ellipse at 50% 100%, rgba(255,255,255,.55), transparent 55%), linear-gradient(180deg, var(--case-1), var(--case-2));
+  box-shadow: inset 0 0 0 calc(5.5 * var(--mm)) var(--rim-2), inset 0 0 0 calc(7 * var(--mm)) rgba(108, 198, 234, .85), calc(2 * var(--mm)) calc(5 * var(--mm)) calc(9 * var(--mm)) rgba(40, 20, 0, .45) }
+.y2k .macbook .deck::before { content: ""; position: absolute; left: 18%; right: 18%; top: calc(-3.5 * var(--mm)); height: calc(7 * var(--mm)); border-radius: calc(4 * var(--mm)); background: linear-gradient(180deg, #8bd6f2, #2a8fc2 60%, #1d76a6); box-shadow: inset 0 calc(.6 * var(--mm)) 0 rgba(255,255,255,.6), 0 calc(1 * var(--mm)) calc(2 * var(--mm)) rgba(0,0,0,.25); z-index: 1 }
+.y2k .macbook .keys { top: calc(14 * var(--mm)) }
+.y2k .macbook .pad { left: calc(120 * var(--mm)); width: calc(58 * var(--mm)); top: calc(128 * var(--mm)); height: calc(36 * var(--mm)); border-radius: calc(6 * var(--mm)); background: linear-gradient(180deg, #e3ebef, #d3dee4); box-shadow: inset 0 0 0 calc(.5 * var(--mm)) rgba(31, 134, 189, .35) }
+.y2k .macbook .pad::after { left: calc(-2 * var(--mm)); right: calc(-2 * var(--mm)); top: calc(100% + 3 * var(--mm)); height: calc(10 * var(--mm)); border-radius: calc(2 * var(--mm)) calc(2 * var(--mm)) calc(30 * var(--mm)) calc(30 * var(--mm)); background: linear-gradient(180deg, #8bd6f2, #2a8fc2); box-shadow: inset 0 calc(.6 * var(--mm)) 0 rgba(255,255,255,.6) }
+/* menu bar: just the apple and sam dyatt */
+.y2k .menubar { background: linear-gradient(180deg, #ffffff, #ececec); height: calc(5.6 * var(--mm)); padding: 0 calc(3.5 * var(--mm)); font: 400 max(9px, calc(3 * var(--mm)))/1 "Lucida Grande", "Lucida Sans Unicode", Geneva, Verdana, sans-serif; box-shadow: 0 1px 0 #a9a9a9, 0 2px 3px rgba(0,0,0,.18) }
+.y2k .menubar span:first-child { font-size: inherit; font-weight: 700; letter-spacing: 0 }
+.y2k .menubar span:first-child::before { content: ""; width: calc(2.8 * var(--mm)); height: calc(3.3 * var(--mm)); padding: 0; margin-right: calc(3.2 * var(--mm)); background-size: contain !important; background-position: center !important }
+.y2k .menubar span:first-child::after { content: none }
+/* dock: Panther glass, era icons */
+.y2k .dock { padding: calc(1.2 * var(--mm)) calc(2.4 * var(--mm)) calc(.6 * var(--mm)); background: linear-gradient(180deg, rgba(255,255,255,.62), rgba(235,240,248,.42)); border: 1px solid rgba(255,255,255,.85); box-shadow: 0 0 0 1px rgba(80, 100, 130, .25), 0 0 8px rgba(0, 30, 80, .2) }
+.y2k .dock-icon svg { filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)) }
+.y2k .dock-icon.era-only { display: block }
+.y2k .icon .ic-txt, .y2k .icon .ic-doc { clip-path: none; background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 60%22%3E%3Cpath d=%22M4 2h28l12 12v42H4z%22 fill=%22%23fff%22 stroke=%22%238d8d8d%22/%3E%3Cpath d=%22M32 2v12h12%22 fill=%22%23e9e9e9%22 stroke=%22%238d8d8d%22/%3E%3Cg stroke=%22%239a9a9a%22 stroke-width=%221.3%22%3E%3Cpath d=%22M9 22h28M9 27h28M9 32h22M9 37h26M9 42h18%22/%3E%3C/g%3E%3Cpath d=%22M30 52 L46 30 l3 2 L33 54 z%22 fill=%22%232e4f8f%22/%3E%3Cpath d=%22M30 52 l-1 5 4-3z%22 fill=%22%23222%22/%3E%3C/svg%3E") center / contain no-repeat }
+.y2k .icon .ic-doc { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 60%22%3E%3Cpath d=%22M4 2h28l12 12v42H4z%22 fill=%22%23fff%22 stroke=%22%238d8d8d%22/%3E%3Cpath d=%22M32 2v12h12%22 fill=%22%23e9e9e9%22 stroke=%22%238d8d8d%22/%3E%3Cg stroke=%22%239a9a9a%22 stroke-width=%221.3%22%3E%3Cpath d=%22M9 34h30M9 39h30M9 44h24M9 49h28%22/%3E%3C/g%3E%3Crect x=%229%22 y=%2212%22 width=%2217%22 height=%2217%22 rx=%222%22 fill=%22%233a6fc6%22/%3E%3Ctext x=%2217.5%22 y=%2225.5%22 font-family=%22Georgia%22 font-size=%2213%22 font-weight=%22700%22 fill=%22%23fff%22 text-anchor=%22middle%22%3EA%3C/text%3E%3C/svg%3E") }
+.y2k .icon .ic-txt::before, .y2k .icon .ic-txt::after, .y2k .icon .ic-doc::before, .y2k .icon .ic-doc::after { content: none }
+.y2k .icon .nm { text-shadow: 0 1px 2px rgba(0,0,0,.8) }
+.y2k .icon.sel .nm { background: #3875d7; border-radius: 8px }
+/* Panther windows, generic */
+.y2k .window.finder { background: linear-gradient(180deg, #d9d9d9, #b4b4b4) 0 0 / 100% max(22px, calc(10 * var(--mm))) no-repeat, repeating-linear-gradient(180deg, #ececec 0 2px, #e2e2e2 2px 4px) }
+.y2k .window.finder .fd-grid > * { font-family: "Lucida Grande", Geneva, Verdana, sans-serif }
+.y2k .window.finder .fd-grid > *:hover { background: #3875d7; color: #fff }
+.y2k .window.doc .doc-title, .y2k .window.finder .doc-title { font-family: "Lucida Grande", Geneva, Verdana, sans-serif; font-weight: 400 }
+/* era objects */
+.o.nalgene { z-index: 5; filter: drop-shadow(calc(2 * var(--mm)) calc(4 * var(--mm)) calc(4 * var(--mm)) rgba(40, 20, 0, .4)) }
+.y2k .notebook .cover { background-color: #161616; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='3' seed='9'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='discrete' tableValues='0 0 1 1 0 1 0'/%3E%3CfeFuncG type='discrete' tableValues='0 0 1 1 0 1 0'/%3E%3CfeFuncB type='discrete' tableValues='0 0 1 1 0 1 0'/%3E%3C/feComponentTransfer%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23m)' opacity='.92'/%3E%3C/svg%3E"); background-size: calc(70 * var(--mm)) }
+.y2k .notebook .cover::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: calc(14 * var(--mm)); background: #111; border-radius: inherit }
+.y2k .notebook .band, .y2k .notebook .ribbon { display: none }
+.y2k .notebook .label { left: calc(30 * var(--mm)); right: calc(22 * var(--mm)); top: calc(34 * var(--mm)); background: #fff; border: calc(.6 * var(--mm)) solid #111; border-radius: calc(4 * var(--mm)) }
+.y2k .notebook .label img { display: none }
+.y2k .notebook .label::before { content: "COMPOSITION\A Veritas Village"; white-space: pre; display: block; text-align: center; font: 700 calc(5 * var(--mm))/1.6 Georgia, serif; letter-spacing: .1em; color: #111 }
+.y2k .notebook .label::after { content: "Veritas Village"; display: block; text-align: center; font: 400 calc(11 * var(--mm))/1.1 "Nanum Pen Script", cursive; color: #26367a; margin-top: calc(1 * var(--mm)) }
+.y2k .notebook .label::before { content: "COMPOSITION" }
+
+/* ================= the whole site, as it would have looked in 2003 ================= */
+html.y2k { scroll-behavior: auto }
+.y2k body { background: repeating-linear-gradient(180deg, #eef0f2 0 2px, #f8f9fa 2px 4px); color: #222; font: 400 13px/1.55 Verdana, Geneva, sans-serif; -webkit-font-smoothing: auto }
+.y2k a { color: #0645ad } .y2k a:visited { color: #663399 }
+.y2k h1, .y2k h2, .y2k h3 { letter-spacing: 0; line-height: 1.2; font-family: "Trebuchet MS", Verdana, sans-serif }
+.y2k .reveal { opacity: 1; transform: none; transition: none }
+.y2k .wrap { width: min(780px, 100% - 16px) }
+.y2k section { padding: 14px 0 }
+.y2k section > .wrap { background: #fff; border: 1px solid #a7adb4; box-shadow: 0 1px 4px rgba(0,0,0,.12); padding: 0 16px 16px }
+.y2k .exp, .y2k .quests-sec { background: none }
+.y2k .section-head { display: block; margin: 0 -16px 14px; padding: 7px 14px 8px; background: linear-gradient(180deg, #8fbdf5, #3f7fdc 55%, #3570cc); border-bottom: 1px solid #2557a6; color: #fff }
+.y2k .section-head .kicker { display: none }
+.y2k .section-head h2, .y2k .about h2, .y2k .contact h2 { font: 700 17px/1.2 "Trebuchet MS", Verdana, sans-serif; color: inherit; margin: 0 }
+.y2k .section-head p { color: #e8f1ff; font-size: 11px; margin-top: 2px }
+.y2k .section-head h2::before { content: "\00BB  " }
+.y2k .btn { border-radius: 999px; padding: 5px 16px; font: 400 12px/1.2 "Lucida Grande", "Lucida Sans Unicode", Geneva, Verdana, sans-serif; color: #08254a; border: 1px solid #2a5fa8; background: linear-gradient(180deg, #dcecff 0%, #8ec2fb 46%, #4b93ec 54%, #9ad0ff 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 1px 2px rgba(0,0,0,.3); transform: none !important }
+.y2k .btn.ghost, .y2k .contact .btn.ghost { color: #111; border-color: #8c8c8c; background: linear-gradient(180deg, #fff 0%, #f1f1f1 46%, #dcdcdc 54%, #f6f6f6 100%) }
+.y2k .contact .btn { color: #08254a; border-color: #2a5fa8; background: linear-gradient(180deg, #dcecff 0%, #8ec2fb 46%, #4b93ec 54%, #9ad0ff 100%) }
+/* header: Aqua tabs over the desk, brushed metal once it sticks */
+.y2k .site-header .logo { font: 700 15px "Lucida Grande", "Lucida Sans Unicode", Geneva, Verdana, sans-serif; letter-spacing: 0 }
+.y2k .nav-links { gap: 2px; font: 400 12px "Lucida Grande", "Lucida Sans Unicode", Geneva, Verdana, sans-serif }
+.y2k .nav-links a { display: block; opacity: 1; color: #1d1d1d; padding: 4px 14px; border: 1px solid #8a8a8a; border-radius: 10px 10px 0 0; background: linear-gradient(180deg, #fdfdfd, #d9d9d9); box-shadow: inset 0 1px 0 #fff }
+.y2k .nav-links a:hover { color: #fff; background: linear-gradient(180deg, #a9d1ff, #3d86e6 55%, #2f72d4); border-color: #2a5fa8 }
+.y2k .site-header.stuck { background: linear-gradient(180deg, #e9e9e9, #c3c3c3); border-bottom: 1px solid #7d7d7d; -webkit-backdrop-filter: none; backdrop-filter: none; color: #111 }
+.y2k .tbtn { border-radius: 4px; font-family: Monaco, monospace; background: linear-gradient(180deg, #fff, #d6d6d6); color: #222; border: 1px solid #8a8a8a }
+@media (max-width: 760px) { .y2k .nav-links { background: #ececec; border: 1px solid #888; padding: 4px } .y2k .nav-links a { border-radius: 4px; margin: 2px 0 } }
+/* scrolling welcome */
+.y2k-marquee { overflow: hidden; white-space: nowrap; background: #000; color: #ffde00; font: 700 13px/26px "Courier New", monospace; border-top: 2px solid #333; border-bottom: 2px solid #333 }
+.y2k .y2k-marquee { display: block }
+.y2k-marquee span { display: inline-block; padding-left: 100%; animation: marq 26s linear infinite }
+@keyframes marq { to { transform: translateX(-100%) } }
+/* stats: odometers */
+.y2k .stats { margin-top: 14px; margin-bottom: 0; background: #fff; border: 1px solid #a7adb4; box-shadow: 0 1px 4px rgba(0,0,0,.12) }
+.y2k .stats div { padding: 12px; border-right: 1px solid #ccc; text-align: center }
+.y2k .stats b { display: inline-block; font: 700 20px/1 "Courier New", monospace; color: #7dff6b; background: #111; padding: 4px 8px; border: 2px inset #666; letter-spacing: .12em; margin-bottom: 6px }
+.y2k .stats span { display: block; color: #555; font-size: 11px }
+/* projects */
+.y2k .projects { gap: 12px }
+.y2k .project { grid-template-columns: 220px 1fr; gap: 16px; align-items: start; padding: 10px; border: 1px solid #c9cdd2; border-radius: 0; background: #f9fafb; box-shadow: none; transform: none !important }
+.y2k .project:nth-child(even) .media { order: 0 }
+.y2k .project .media img { border: 1px solid #888; padding: 2px; background: #fff; border-radius: 0 }
+.y2k .project .media::after { content: "click to enlarge"; display: block; font-size: 10px; color: #666; text-align: center; margin-top: 3px }
+.y2k .project h3 { font: 700 16px/1.2 "Trebuchet MS", Verdana, sans-serif; color: #003399; margin-bottom: 6px }
+.y2k .project p, .y2k .project ul { color: #333; font-size: 12px }
+.y2k .project .stack { font: 11px Monaco, "Courier New", monospace; color: #666 }
+.y2k .tags span { font: 700 10px/1 Verdana, sans-serif; border-radius: 0; padding: 3px 5px; border: 1px solid #999; color: #444; background: #eee }
+.y2k .tags span.on { background: #ffcc00; color: #000; border-color: #c90 }
+.y2k .links a { font-weight: 700; text-decoration: underline }
+.new { display: none; font: 700 10px/1 Verdana, sans-serif; color: #fff; background: #e00; padding: 2px 4px; vertical-align: middle; animation: blink 1s steps(2) infinite }
+.y2k .new { display: inline-block }
+@keyframes blink { 50% { visibility: hidden } }
+/* experience */
+.y2k .exp-grid { grid-template-columns: 1.5fr 1fr; gap: 16px }
+.y2k .job { grid-template-columns: 90px 1fr; gap: 10px; padding: 10px 0; border-top: 1px dotted #999 }
+.y2k .job .when { font: 700 11px Verdana, sans-serif; color: #900 }
+.y2k .job h3 { font-size: 14px; color: #003399 }
+.y2k .job .role { color: #666; font-size: 11px; font-style: italic; font-weight: 400 }
+.y2k .job ul, .y2k .side ul { font-size: 12px; color: #333 }
+.y2k .side .block { border-radius: 0; border: 1px solid #a7adb4; background: #f4f6f8; padding: 0 10px 10px; margin-bottom: 10px }
+.y2k .side h3 { margin: 0 -10px 8px; padding: 4px 10px; font: 700 11px Verdana, sans-serif; letter-spacing: 0; text-transform: none; color: #fff; background: linear-gradient(180deg, #a3a9b0, #6f767e) }
+.y2k .chips { gap: 3px }
+.y2k .chips span { font: 400 11px Verdana, sans-serif; border-radius: 0; background: #fff; border: 1px solid #bbb; padding: 2px 5px }
+/* services, quests, about, contact */
+.y2k .svc-grid { gap: 10px }
+.y2k .svc { border-radius: 0; border: 1px solid #c9cdd2; background: #f9fafb; padding: 10px }
+.y2k .svc .num { font: 700 10px Verdana, sans-serif; color: #900 }
+.y2k .svc h3 { font-size: 15px; margin: 4px 0; color: #003399 }
+.y2k .svc p, .y2k .svc ul { font-size: 12px }
+.y2k .svc li { padding: 3px 0 3px 14px; border-top: 1px dotted #ccc }
+.y2k .svc li::before { content: "\25B8"; color: #3f7fdc }
+.y2k .svc-foot { border-radius: 0; background: #fffbe0; border: 1px dashed #d4b400; padding: 10px 12px; font-size: 12px }
+.y2k .quests { gap: 10px }
+.y2k .quest { border-radius: 0; border: 1px solid #c9cdd2; background: #f9fafb; padding: 10px; transform: none !important }
+.y2k .quest .status { font: 700 10px Verdana, sans-serif; color: #fff; background: #3f7fdc; padding: 2px 5px }
+.y2k .quest h3 { font-size: 14px; color: #003399; margin: 6px 0 4px }
+.y2k .quest p { font-size: 12px; color: #444 }
+.uc { display: none; margin-left: 4px; font: 700 9px/1 Verdana, sans-serif; text-transform: uppercase; color: #000; padding: 3px 5px; background: repeating-linear-gradient(-45deg, #ffd400 0 6px, #111 6px 12px); -webkit-text-stroke: 0; text-shadow: 0 0 2px #ffd400, 0 0 2px #ffd400 }
+.y2k .uc { display: inline-block }
+.y2k .about { grid-template-columns: 1fr 220px; gap: 16px; padding-top: 14px }
+.y2k #about .wrap { padding-top: 14px }
+.y2k .about h2 { color: #003399; margin-bottom: 8px }
+.y2k .about p { font-size: 12px; color: #333 }
+.y2k .polaroid { transform: none; padding: 4px; border: 1px solid #888; box-shadow: none; background: #fff }
+.y2k .polaroid figcaption { position: static; font: 11px Verdana, sans-serif; color: #555; padding-top: 4px }
+.y2k .polaroid figcaption::before { content: "webcam.jpg \2014  " }
+.y2k .contact { background: none; color: #222 }
+.y2k .contact .wrap { padding-top: 14px; text-align: center }
+.y2k .contact h2 { color: #003399; margin-bottom: 8px; font-size: 20px }
+.y2k .contact p { color: #333; font-size: 12px; margin-bottom: 12px }
+.y2k .contact .small { font: 11px Verdana, sans-serif; color: #666 }
+/* footer: badges and a hit counter */
+.y2k .site-footer { background: none; color: #555; border: 0; font-size: 11px; text-align: center }
+.y2k .site-footer .wrap { justify-content: center }
+.y2k-foot { display: none; margin-bottom: 8px }
+.y2k .y2k-foot { display: block }
+.y2k-foot p { margin: 0 0 6px }
+.badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px }
+.b8 { display: inline-flex; align-items: center; width: 80px; height: 15px; border: 1px solid #000; font: 400 8px/1 Verdana, sans-serif; color: #fff; background: #555; overflow: hidden; white-space: nowrap; padding-left: 3px; gap: 3px }
+.b8 b { background: #fff; color: #000; padding: 0 3px; height: 100%; display: inline-flex; align-items: center; margin-left: auto }
+.b8.mac { background: #3f7fdc } .b8.xh, .b8.css { background: #0f4c9e } .b8.rss { background: #f60 } .b8.rss b { background: #f60; color: #fff; margin: 0; order: -1 } .b8.sf { background: #666 }
+.counter b { font: 700 13px "Courier New", monospace; background: #000; color: #7dff6b; padding: 1px 5px; letter-spacing: .15em }
+/* the info card and terminal, Panther style */
+.y2k .info { border-radius: 6px 6px 3px 3px; font-family: "Lucida Grande", "Lucida Sans Unicode", Geneva, Verdana, sans-serif; background: linear-gradient(180deg, #ececec, #cfcfcf) 0 0 / 100% 22px no-repeat, #fff; padding-top: 30px; border: 1px solid #888; color: #222 }
+.y2k .info small { font: 700 10px "Lucida Grande", "Lucida Sans Unicode", Geneva, Verdana, sans-serif; color: #3f7fdc }
+.y2k .info h3 { font: 700 15px "Trebuchet MS", sans-serif }
+.y2k .info p { font-size: 12px; color: #333 }
+.y2k .term { --term-bg: #ffffff; --term-fg: #000; --term-prompt: #0645ad; border-radius: 6px 6px 2px 2px; border: 1px solid #777; font-family: Monaco, "Courier New", monospace; color: #000 }
+.y2k .term-bar { background: linear-gradient(180deg, #ececec, #c8c8c8); color: #333; border-bottom-color: #999 }
+.y2k .term-out a { color: #0645ad }
+@media (max-width: 760px) {
+  .y2k .project, .y2k .about, .y2k .exp-grid { grid-template-columns: 1fr }
+  .y2k .stats { grid-template-columns: 1fr 1fr }
+}
+.sdvol[hidden] { display: none }
+
+/* ---------- the TARDIS drags a time vortex across the whole screen ---------- */
+.tt-curtain { position: fixed; inset: 0; z-index: 500; pointer-events: none; animation: tt-sweep-rtl 1.75s cubic-bezier(.6, 0, .4, 1) both }
+.tt-curtain.ltr { animation-name: tt-sweep-ltr }
+.tt-vortex { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(circle at 50% 50%, #e8f3ff 0, #7fb4ff 10%, #2f6be0 26%, #14357f 52%, #070f2c 80%); box-shadow: 0 0 60px 30px rgba(110, 170, 255, .7) }
+.tt-vortex::before { content: ""; position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.14) 0 6deg, transparent 6deg 20deg), repeating-radial-gradient(circle, rgba(170, 210, 255, .18) 0 2px, transparent 2px 38px); animation: tt-spin 1.75s linear }
+.tt-box { position: absolute; top: 50%; left: 0; height: min(46vh, 60vw); width: auto; transform: translate(-60%, -50%) rotate(-18deg); filter: drop-shadow(0 0 24px rgba(160, 210, 255, 1)) drop-shadow(0 0 60px rgba(90, 150, 255, .8)); animation: tt-tumble 1.75s linear }
+.tt-curtain.ltr .tt-box { left: auto; right: 0; transform: translate(60%, -50%) rotate(18deg); animation-name: tt-tumble-back }
+@keyframes tt-sweep-rtl { 0% { transform: translateX(105%) } 42%, 52% { transform: translateX(0) } 100% { transform: translateX(-110%) } }
+@keyframes tt-sweep-ltr { 0% { transform: translateX(-105%) } 42%, 52% { transform: translateX(0) } 100% { transform: translateX(110%) } }
+@keyframes tt-spin { to { transform: rotate(160deg) } }
+@keyframes tt-tumble { from { rotate: 0deg } to { rotate: -300deg } }
+@keyframes tt-tumble-back { from { rotate: 0deg } to { rotate: 300deg } }
+.display .boot .spin { animation-play-state: paused } .display.booting .boot .spin { animation-play-state: running }
+.y2k .kicker { display: none }
+
+.sd-dragging, .sd-dragging * { user-select: none !important; -webkit-user-select: none !important; cursor: grabbing !important }
+.site-header .logo { user-select: none; -webkit-user-select: none }
+:root:not(.y2k) .era-only { display: none !important }
+
+/* ---------- clamshell iBook, reshaped: clam-curved lid and front, candy rim, colour only at the edges ---------- */
+.y2k .macbook { --key: #f7f8f9; --key-edge: #c3c9ce; --legend: #4a525a }
+.y2k .desk-hero .macbook .lid, .y2k .desk-hero:not(.lit) .macbook .lid { border: calc(5.5 * var(--mm)) solid transparent; padding: calc(8 * var(--mm)) calc(33 * var(--mm)) calc(11 * var(--mm));
+  border-radius: 50% 50% calc(6 * var(--mm)) calc(6 * var(--mm)) / calc(30 * var(--mm)) calc(30 * var(--mm)) calc(6 * var(--mm)) calc(6 * var(--mm));
+  background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.6), transparent 55%) padding-box, linear-gradient(180deg, #eef1f3, #dfe4e7) padding-box, linear-gradient(135deg, #b5ecff 0%, #3aa7dc 22%, #1478b2 50%, #0d5a8c 72%, #5cc0ea 100%) border-box;
+  box-shadow: inset 0 0 0 calc(.5 * var(--mm)) rgba(10, 70, 110, .35), inset 0 calc(1 * var(--mm)) calc(2.5 * var(--mm)) rgba(0, 40, 70, .18), calc(1 * var(--mm)) calc(3 * var(--mm)) calc(6 * var(--mm)) rgba(40, 20, 0, .45) }
+.y2k .desk-hero:not(.lit) .macbook .lid { box-shadow: inset 0 0 0 calc(.5 * var(--mm)) rgba(10, 70, 110, .35), 0 0 calc(40 * var(--mm)) rgba(90, 190, 255, .35), 0 0 calc(100 * var(--mm)) rgba(90, 190, 255, .15) }
+.y2k .macbook .lid::after { content: ""; width: calc(4.6 * var(--mm)); height: calc(5.5 * var(--mm)); bottom: calc(2.8 * var(--mm)); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%2394e2ff'/%3E%3Cstop offset='1' stop-color='%23157fb9'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23b)' d='M16.5%2012.7c0-2.6%202.1-3.8%202.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8%200-2-.9-3.4-.9-1.7%200-3.3%201-4.2%202.6-1.8%203.1-.5%207.7%201.3%2010.2.9%201.2%201.9%202.6%203.2%202.6%201.3-.1%201.8-.8%203.3-.8s2%20.8%203.4.8c1.4%200%202.3-1.3%203.1-2.5%201-1.4%201.4-2.8%201.4-2.9%200%200-2.7-1-2.7-4.1zM14%205.1c.7-.9%201.2-2%201-3.2-1%200-2.3.7-3%201.6-.7.8-1.2%202-1.1%203.1%201.2.1%202.3-.6%203.1-1.5z'/%3E%3C/svg%3E") center / contain no-repeat }
+.y2k .display { border-radius: calc(1.5 * var(--mm)); box-shadow: 0 0 0 calc(1 * var(--mm)) #9aa4ab, 0 0 0 calc(2.2 * var(--mm)) #cfd5d9 !important }
+.y2k .desk-hero .macbook .deck { border: calc(6 * var(--mm)) solid transparent; margin-top: calc(-1 * var(--mm));
+  border-radius: calc(6 * var(--mm)) calc(6 * var(--mm)) 50% 50% / calc(6 * var(--mm)) calc(6 * var(--mm)) calc(46 * var(--mm)) calc(46 * var(--mm));
+  background: radial-gradient(ellipse at 50% 100%, rgba(255,255,255,.5), transparent 55%) padding-box, linear-gradient(180deg, #e9edef, #d8dee2) padding-box, linear-gradient(160deg, #5cc0ea 0%, #1478b2 30%, #0d5a8c 62%, #3aa7dc 85%, #b5ecff 100%) border-box;
+  box-shadow: inset 0 0 0 calc(.5 * var(--mm)) rgba(10, 70, 110, .35), inset 0 calc(-1.5 * var(--mm)) calc(3 * var(--mm)) rgba(0, 40, 70, .15), calc(2 * var(--mm)) calc(6 * var(--mm)) calc(10 * var(--mm)) rgba(40, 20, 0, .45) }
+.y2k .macbook .deck::before { left: 16%; right: 16%; top: calc(-10 * var(--mm)); height: calc(9 * var(--mm)); border-radius: calc(4.5 * var(--mm)); background: linear-gradient(180deg, #b5ecff, #3aa7dc 35%, #1478b2 70%, #0d5a8c); opacity: .95; box-shadow: inset 0 calc(.7 * var(--mm)) 0 rgba(255,255,255,.65), 0 calc(1 * var(--mm)) calc(2 * var(--mm)) rgba(0,0,0,.3) }
+.y2k .macbook .keys { left: calc(11 * var(--mm)); top: calc(8 * var(--mm)) }
+.y2k .macbook .pad { left: calc(111 * var(--mm)); width: calc(64 * var(--mm)); top: calc(122 * var(--mm)); height: calc(36 * var(--mm)); border-radius: calc(3 * var(--mm)); background: linear-gradient(180deg, #b9c0c5, #a9b1b7); box-shadow: inset 0 calc(.4 * var(--mm)) calc(1 * var(--mm)) rgba(0,0,0,.25) }
+.y2k .macbook .pad::after { left: calc(4 * var(--mm)); right: calc(4 * var(--mm)); top: calc(100% + 2.5 * var(--mm)); height: calc(11 * var(--mm)); border-radius: calc(1.5 * var(--mm)) calc(1.5 * var(--mm)) 50% 50% / calc(1.5 * var(--mm)) calc(1.5 * var(--mm)) 100% 100%; background: linear-gradient(180deg, #8fdcff, #2a96cf 50%, #136fa6) }
+
+/* ---------- open notebook: a real full-screen backdrop (no box-shadow hole while the cover flips), cover edges behind the pages ---------- */
+.nb-scrim { position: fixed; inset: 0; z-index: 159; background: rgba(14, 10, 6, .68); animation: nb-scrim .3s ease-out }
+.nb-scrim[hidden] { display: none }
+@keyframes nb-scrim { from { opacity: 0 } }
+.nb-open { box-shadow: none; transform: translate(-50%, -50%); filter: drop-shadow(0 calc(6 * var(--mm)) calc(14 * var(--mm)) rgba(0, 0, 0, .55)); animation: nb-near2 .3s ease-out }
+@keyframes nb-near2 { from { opacity: 0; transform: translate(-50%, -50%) scale(.82) } }
+.nb-open::before, .nb-open::after { content: ""; position: absolute; top: calc(-3 * var(--mm)); bottom: calc(-3 * var(--mm)); width: calc(50% + 3 * var(--mm)); z-index: -1; background: #20375a }
+.nb-open::before { right: calc(-3 * var(--mm)); border-radius: 0 calc(6 * var(--mm)) calc(6 * var(--mm)) 0 }
+.nb-open::after { left: calc(-3 * var(--mm)); border-radius: calc(6 * var(--mm)) 0 0 calc(6 * var(--mm)); animation: nb-backin .7s step-end .15s backwards }
+@media (prefers-reduced-motion: reduce) { .nb-open, .nb-scrim, .nb-open::after { animation: none } }
+/* 2003: the open book is the composition notebook too */
+.y2k .nb-open::before, .y2k .nb-open::after, .y2k .nb-front .cover { background: #161616 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='3' seed='9'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='discrete' tableValues='0 0 1 1 0 1 0'/%3E%3CfeFuncG type='discrete' tableValues='0 0 1 1 0 1 0'/%3E%3CfeFuncB type='discrete' tableValues='0 0 1 1 0 1 0'/%3E%3C/feComponentTransfer%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23m)' opacity='.92'/%3E%3C/svg%3E"); background-size: calc(70 * var(--mm)) }
+.y2k .nb-open::after { box-shadow: inset calc(4 * var(--mm)) 0 0 #111 }
+.y2k .nb-front .cover::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: calc(14 * var(--mm)); background: #111 }
+.y2k .nb-front .band, .y2k .nb-ribbon { display: none }
+.y2k .nb-front .label { left: calc(30 * var(--mm)); right: calc(22 * var(--mm)); top: calc(34 * var(--mm)); padding: calc(3 * var(--mm)); background: #fff; border: calc(.6 * var(--mm)) solid #111; border-radius: calc(4 * var(--mm)) }
+.y2k .nb-front .label img { display: none }
+.y2k .nb-front .label::before { content: "COMPOSITION"; display: block; text-align: center; font: 700 calc(5 * var(--mm))/1.6 Georgia, serif; letter-spacing: .1em; color: #111 }
+.y2k .nb-front .label::after { content: "Veritas Village"; display: block; text-align: center; font: 400 calc(11 * var(--mm))/1.1 "Nanum Pen Script", cursive; color: #26367a; margin-top: calc(1 * var(--mm)) }
+.y2k .nb-gutter { left: calc(50% - 1.5px); width: 3px; background: repeating-linear-gradient(180deg, #2b2b2b 0 6px, transparent 6px 14px) }
+
+/* ---------- clamshell iBook, drawn from a photo of a real Blueberry one ---------- */
+/* lid: ice-white bezel with a thin blueberry rim, "iBook" above the screen, blue apple below; rounded top corners, softly rounded bottom */
+.y2k .desk-hero .macbook .lid, .y2k .desk-hero:not(.lit) .macbook .lid { border: calc(3 * var(--mm)) solid transparent; padding: calc(15 * var(--mm)) calc(30 * var(--mm)) calc(15 * var(--mm));
+  border-radius: calc(44 * var(--mm)) calc(44 * var(--mm)) calc(26 * var(--mm)) calc(26 * var(--mm)) / calc(36 * var(--mm)) calc(36 * var(--mm)) calc(20 * var(--mm)) calc(20 * var(--mm));
+  background: radial-gradient(ellipse at 30% 0%, rgba(255,255,255,.7), transparent 50%) padding-box, linear-gradient(180deg, #f2f5f6, #e2e8eb) padding-box, linear-gradient(160deg, #8fd8f5 0%, #2f9bd2 30%, #1679b3 60%, #2f9bd2 85%, #8fd8f5 100%) border-box;
+  box-shadow: inset 0 0 0 calc(.4 * var(--mm)) rgba(10, 70, 110, .3), inset 0 0 calc(4 * var(--mm)) rgba(60, 150, 200, .25), calc(1 * var(--mm)) calc(3 * var(--mm)) calc(6 * var(--mm)) rgba(40, 20, 0, .4) }
+.y2k .desk-hero:not(.lit) .macbook .lid { box-shadow: inset 0 0 0 calc(.4 * var(--mm)) rgba(10, 70, 110, .3), 0 0 calc(40 * var(--mm)) rgba(90, 190, 255, .35), 0 0 calc(100 * var(--mm)) rgba(90, 190, 255, .15) }
+.y2k .macbook .lid::before { content: "iBook"; position: absolute; left: 50%; top: calc(5.5 * var(--mm)); transform: translateX(-50%); font: 400 calc(4.6 * var(--mm))/1 Georgia, "Times New Roman", serif; color: #6f7b83; letter-spacing: .02em; pointer-events: none }
+.y2k .macbook .lid::after { bottom: calc(5 * var(--mm)); width: calc(5 * var(--mm)); height: calc(6 * var(--mm)) }
+.y2k .display { border-radius: calc(1 * var(--mm)); box-shadow: 0 0 0 calc(.8 * var(--mm)) #8d989f, 0 0 0 calc(1.8 * var(--mm)) #c9d1d5 !important }
+/* deck: ice-white top (the colour is only the rim), straight sides, big rounded front corners */
+.y2k .desk-hero .macbook .deck { border: calc(3 * var(--mm)) solid transparent; border-bottom-width: calc(5 * var(--mm)); margin-top: calc(2 * var(--mm));
+  border-radius: calc(14 * var(--mm)) calc(14 * var(--mm)) calc(52 * var(--mm)) calc(52 * var(--mm)) / calc(10 * var(--mm)) calc(10 * var(--mm)) calc(46 * var(--mm)) calc(46 * var(--mm));
+  background: radial-gradient(ellipse at 50% 100%, rgba(255,255,255,.55), transparent 55%) padding-box, linear-gradient(180deg, #edf1f3, #dde4e8) padding-box, linear-gradient(180deg, #8fd8f5 0%, #2f9bd2 40%, #1679b3 75%, #0f5f92 100%) border-box;
+  box-shadow: inset 0 0 0 calc(.4 * var(--mm)) rgba(10, 70, 110, .3), inset 0 0 calc(5 * var(--mm)) rgba(60, 150, 200, .22), calc(2 * var(--mm)) calc(6 * var(--mm)) calc(10 * var(--mm)) rgba(40, 20, 0, .42) }
+/* hinge: a blueberry bar with round knuckles at each end */
+.y2k .macbook .deck::before { left: 9%; right: 9%; top: calc(-6 * var(--mm)); height: calc(7 * var(--mm)); border-radius: calc(3.5 * var(--mm)); opacity: 1;
+  background: radial-gradient(circle at calc(3.5 * var(--mm)) 50%, #cdeffc 0 calc(1.2 * var(--mm)), transparent calc(1.4 * var(--mm))), radial-gradient(circle at calc(100% - 3.5 * var(--mm)) 50%, #cdeffc 0 calc(1.2 * var(--mm)), transparent calc(1.4 * var(--mm))), linear-gradient(180deg, #9ee0f8, #2f9bd2 45%, #1679b3 75%, #0f5f92);
+  box-shadow: inset 0 calc(.6 * var(--mm)) 0 rgba(255,255,255,.6), 0 calc(1 * var(--mm)) calc(2 * var(--mm)) rgba(0,0,0,.25) }
+/* round power button, top left above the keys */
+.y2k .macbook .deck::after { content: ""; position: absolute; left: calc(16 * var(--mm)); top: calc(5 * var(--mm)); width: calc(8 * var(--mm)); height: calc(8 * var(--mm)); border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ffffff, #d5dde1 70%); box-shadow: inset 0 0 0 calc(.4 * var(--mm)) #b7c2c8, 0 calc(.3 * var(--mm)) calc(.6 * var(--mm)) rgba(0,0,0,.15) }
+.y2k .macbook .keys { left: calc(13 * var(--mm)); width: calc(266 * var(--mm)); top: calc(16 * var(--mm)) }
+.y2k .macbook .pad { left: calc(114.5 * var(--mm)); width: calc(62 * var(--mm)); top: calc(134 * var(--mm)); height: calc(38 * var(--mm)); border-radius: calc(4 * var(--mm)); background: linear-gradient(180deg, #a9b2b8, #9aa4ab); box-shadow: inset 0 0 0 calc(.6 * var(--mm)) #c9d1d5, inset 0 calc(.5 * var(--mm)) calc(1 * var(--mm)) rgba(0,0,0,.25) }
+/* translucent blueberry button that runs out over the front lip */
+.y2k .macbook .pad::after { content: ""; position: absolute; left: calc(-1 * var(--mm)); right: calc(-1 * var(--mm)); top: calc(100% + 3 * var(--mm)); height: calc(17 * var(--mm)); border-radius: calc(3 * var(--mm)) calc(3 * var(--mm)) calc(8 * var(--mm)) calc(8 * var(--mm)); background: linear-gradient(180deg, rgba(143, 216, 245, .95), rgba(47, 155, 210, .95) 55%, #1679b3); box-shadow: inset 0 calc(.6 * var(--mm)) 0 rgba(255,255,255,.6), 0 calc(.5 * var(--mm)) calc(1 * var(--mm)) rgba(0,0,0,.2) }
+
+/* ---------- clamshell iBook, take 3: outline from Apple iBook M6411 Blue.jpg ---------- */
+/* real one is 344 mm wide; on the desk layout it gets 330 mm, the phone layout keeps the usual width */
+.y2k .macbook { --ibw: 297.5 }
+@media (min-width: 761px) { .y2k .desk-hero .macbook { --ibw: 330; width: calc(330 * var(--mm)); left: calc(255 * var(--mm)) } }
+/* lid: near-flat top with big corner radii, straight sides, square-ish bottom; blue shows only as the thin outer shell */
+.y2k .desk-hero .macbook .lid, .y2k .desk-hero:not(.lit) .macbook .lid { height: calc(198 * var(--mm)); border-width: calc(2.2 * var(--mm)) calc(3.2 * var(--mm)) calc(1 * var(--mm)); padding: calc(13 * var(--mm)) calc(54 * var(--mm)) calc(16 * var(--mm));
+  border-radius: 24% 24% calc(5 * var(--mm)) calc(5 * var(--mm)) / 26% 26% calc(5 * var(--mm)) calc(5 * var(--mm));
+  background: radial-gradient(circle at calc(20 * var(--mm)) calc(100% - 8 * var(--mm)), #c7d0d5 0 calc(1.1 * var(--mm)), transparent calc(1.3 * var(--mm))) padding-box, radial-gradient(circle at calc(100% - 20 * var(--mm)) calc(100% - 8 * var(--mm)), #c7d0d5 0 calc(1.1 * var(--mm)), transparent calc(1.3 * var(--mm))) padding-box, radial-gradient(ellipse at 30% 0%, rgba(255,255,255,.7), transparent 50%) padding-box, linear-gradient(180deg, #f4f5f1, #e6e9e6) padding-box, linear-gradient(90deg, #1468a3, #2a93cc 12%, #5cbfe8 50%, #2a93cc 88%, #1468a3) border-box }
+.y2k .macbook .lid::before { top: calc(4.5 * var(--mm)) }
+.y2k .macbook .lid::after { bottom: calc(5.5 * var(--mm)) }
+/* deck: straight back, slightly flared sides, big front corners; colour is the thin shell rim */
+.y2k .desk-hero .macbook .deck { height: calc(204 * var(--mm)); margin-top: calc(3 * var(--mm)); border-width: calc(1.5 * var(--mm)) calc(3.4 * var(--mm)) calc(4.5 * var(--mm));
+  border-radius: calc(10 * var(--mm)) calc(10 * var(--mm)) calc(58 * var(--mm)) calc(58 * var(--mm)) / calc(8 * var(--mm)) calc(8 * var(--mm)) calc(40 * var(--mm)) calc(40 * var(--mm));
+  background: radial-gradient(circle at calc(14 * var(--mm)) calc(12 * var(--mm)), #fbfbf8 0 calc(3.6 * var(--mm)), #cdd3d3 calc(3.8 * var(--mm)) calc(4.2 * var(--mm)), transparent calc(4.4 * var(--mm))) padding-box, radial-gradient(circle at calc(100% - 14 * var(--mm)) calc(12 * var(--mm)), #fbfbf8 0 calc(3.6 * var(--mm)), #cdd3d3 calc(3.8 * var(--mm)) calc(4.2 * var(--mm)), transparent calc(4.4 * var(--mm))) padding-box, radial-gradient(ellipse at 50% 100%, rgba(255,255,255,.5), transparent 55%) padding-box, linear-gradient(180deg, #f2f3ef, #e2e6e3) padding-box, linear-gradient(180deg, #5cbfe8, #2a93cc 50%, #1468a3) border-box }
+.y2k .macbook .deck::after { content: none }
+/* hinge: blue knuckles at both ends, a dark gap between them */
+.y2k .macbook .deck::before { left: calc(5 * var(--mm)); right: calc(5 * var(--mm)); top: calc(-5.5 * var(--mm)); height: calc(5 * var(--mm)); border-radius: calc(2.5 * var(--mm));
+  background: linear-gradient(90deg, #2a93cc 0 calc(18 * var(--mm)), #3f4a55 calc(18 * var(--mm)) calc(100% - 18 * var(--mm)), #2a93cc calc(100% - 18 * var(--mm)));
+  box-shadow: inset 0 calc(.6 * var(--mm)) 0 rgba(255,255,255,.4), 0 calc(.6 * var(--mm)) calc(1.2 * var(--mm)) rgba(0,0,0,.25) }
+/* keyboard narrower than the deck, with white margins; small trackpad; wide blue pill button on the front lip */
+.y2k .macbook .keys { width: calc(250 * var(--mm)); height: calc(103 * var(--mm)); left: calc(((var(--ibw) - 6.8 - 250) / 2) * var(--mm)); top: calc(20 * var(--mm)) }
+.y2k .macbook .pad { width: calc(54 * var(--mm)); height: calc(34 * var(--mm)); left: calc(((var(--ibw) - 6.8 - 54) / 2) * var(--mm)); top: calc(134 * var(--mm)); border-radius: calc(3.5 * var(--mm)); background: linear-gradient(180deg, #f4f5f2, #e4e7e4); box-shadow: inset 0 0 0 calc(.5 * var(--mm)) #c3cacb, inset 0 calc(.6 * var(--mm)) calc(1.2 * var(--mm)) rgba(0,0,0,.12) }
+.y2k .macbook .pad::after { left: calc(-14 * var(--mm)); right: calc(-14 * var(--mm)); top: calc(100% + 5 * var(--mm)); height: calc(14 * var(--mm)); border-radius: 999px; background: linear-gradient(180deg, #9fdcf6, #5cbfe8 45%, #2a93cc); box-shadow: inset 0 calc(.6 * var(--mm)) 0 rgba(255,255,255,.55), 0 calc(.5 * var(--mm)) calc(1 * var(--mm)) rgba(0,0,0,.2) }
+.y2k .macbook { --key: #f6f3e8; --key-edge: #cfcabb }
+/* clamshell: lid and base both round in hard toward the hinge, so the join is narrow, like a clam */
+.y2k .desk-hero .macbook .lid, .y2k .desk-hero:not(.lit) .macbook .lid { border-radius: 24% 24% calc(82 * var(--mm)) calc(82 * var(--mm)) / 26% 26% calc(52 * var(--mm)) calc(52 * var(--mm)) }
+.y2k .desk-hero .macbook .deck { border-radius: calc(82 * var(--mm)) calc(82 * var(--mm)) calc(58 * var(--mm)) calc(58 * var(--mm)) / calc(52 * var(--mm)) calc(52 * var(--mm)) calc(40 * var(--mm)) calc(40 * var(--mm));
+  background: radial-gradient(circle at calc(27 * var(--mm)) calc(27 * var(--mm)), #fbfbf8 0 calc(3.6 * var(--mm)), #cdd3d3 calc(3.8 * var(--mm)) calc(4.2 * var(--mm)), transparent calc(4.4 * var(--mm))) padding-box, radial-gradient(circle at calc(100% - 27 * var(--mm)) calc(27 * var(--mm)), #fbfbf8 0 calc(3.6 * var(--mm)), #cdd3d3 calc(3.8 * var(--mm)) calc(4.2 * var(--mm)), transparent calc(4.4 * var(--mm))) padding-box, radial-gradient(ellipse at 50% 100%, rgba(255,255,255,.5), transparent 55%) padding-box, linear-gradient(180deg, #f2f3ef, #e2e6e3) padding-box, linear-gradient(180deg, #5cbfe8, #2a93cc 50%, #1468a3) border-box }
+.y2k .macbook .deck::before { left: 24%; right: 24%; top: calc(-6 * var(--mm)); height: calc(6 * var(--mm)); border-radius: calc(3 * var(--mm));
+  background: linear-gradient(90deg, #2a93cc 0 calc(16 * var(--mm)), #3f4a55 calc(16 * var(--mm)) calc(100% - 16 * var(--mm)), #2a93cc calc(100% - 16 * var(--mm))) }
+.y2k .macbook .keys { top: calc(24 * var(--mm)) }
+
+/* 2003 iPod in the dark: light comes from the backlit screen and the four red-lit buttons, not the whole case */
+.o.ipod .ip-shine, .o.ipod .ip-backlight { opacity: 0; transition: opacity .7s }
+.desk-hero:not(.lit) .o.ipod { filter: drop-shadow(calc(.6 * var(--mm)) calc(1.2 * var(--mm)) calc(1.2 * var(--mm)) rgba(0, 0, 0, .4)) }
+.desk-hero:not(.lit) .o.ipod .ip-shine { opacity: .85 }
+.desk-hero:not(.lit) .o.ipod .ip-backlight { opacity: .28; mix-blend-mode: screen }
+/* the desk spill shrinks to a small cool pool around the iPod screen */
+.y2k .sp-duo { --x: 669 !important; --y: 110 !important; --sw: 120 !important; --sh: 96 !important; background: radial-gradient(closest-side, rgba(150, 205, 255, .22), rgba(150, 205, 255, .06) 60%, transparent) }
+@media (max-width: 760px) { .y2k .sp-duo { --x: 218 !important; --y: 585 !important } }
+/* clamshell: the lid is narrower than the bulging base */
+.y2k .desk-hero .macbook .lid, .y2k .desk-hero:not(.lit) .macbook .lid { margin: 0 calc(var(--ibw) * .06 * var(--mm)); padding-left: calc(((var(--ibw) * .88 - 6.4 - 221) / 2) * var(--mm)); padding-right: calc(((var(--ibw) * .88 - 6.4 - 221) / 2) * var(--mm));
+  border-bottom-left-radius: calc(56 * var(--mm)) calc(46 * var(--mm)); border-bottom-right-radius: calc(56 * var(--mm)) calc(46 * var(--mm)) }
+
+.o.ipod .ip-dim { opacity: 0; transition: opacity .7s }
+.desk-hero:not(.lit) .o.ipod .ip-dim { opacity: .82 }
+.desk-hero:not(.lit) .o.ipod .ip-shine { opacity: .55 }
+.desk-hero:not(.lit) .o.ipod .ip-cable, .desk-hero:not(.lit) .o.ipod .ip-bud { opacity: .2 }
+
+/* ---------- clamshell lid from real numbers: 12.1" 800x600 panel, 246 x 184.5 mm; the screen is ~81% of the lid's width,
+   ~20 mm of bezel above it ("iBook"), ~31 mm below (apple). Everything is derived from --ibw so phone and desktop both fit. ---------- */
+.y2k .desk-hero .macbook { --lw: calc(var(--ibw) * .88); --scw: calc(var(--lw) * .81); --sch: calc(var(--scw) * .75) }
+.y2k .desk-hero .macbook .lid, .y2k .desk-hero:not(.lit) .macbook .lid { box-sizing: border-box; width: calc(var(--lw) * var(--mm)); margin: 0 auto; height: calc((var(--sch) + 17 + 27 + 3.2) * var(--mm));
+  border-width: calc(2.2 * var(--mm)) calc(3.2 * var(--mm)) calc(1 * var(--mm)); padding: calc(17 * var(--mm)) calc(((var(--lw) - var(--scw) - 6.4) / 2) * var(--mm)) calc(27 * var(--mm)) }
+.y2k .desk-hero .macbook .display { width: calc(var(--scw) * var(--mm)); height: calc(var(--sch) * var(--mm)); max-width: 100%; overflow: hidden }
+.y2k .macbook .lid::before { top: calc(6 * var(--mm)) }
+.y2k .macbook .lid::after { bottom: calc(10 * var(--mm)) }
+.y2k .desk-hero .macbook .deck { height: calc(200 * var(--mm)) }
+/* lights off: the shell goes dark with the room; only the screen gives light */
+.y2k .desk-hero:not(.lit) .macbook .lid { background: linear-gradient(180deg, #1b1c1d, #151617) padding-box, linear-gradient(90deg, #0d2433, #143a55 50%, #0d2433) border-box; box-shadow: inset 0 0 0 calc(.4 * var(--mm)) rgba(0,0,0,.4), calc(1 * var(--mm)) calc(3 * var(--mm)) calc(6 * var(--mm)) rgba(0,0,0,.5) }
+.y2k .desk-hero:not(.lit) .macbook .lid::before, .y2k .desk-hero:not(.lit) .macbook .lid::after { opacity: .12 }
+.y2k .desk-hero:not(.lit) .macbook .display { box-shadow: 0 0 0 calc(.8 * var(--mm)) #2b2e31, 0 0 calc(8 * var(--mm)) calc(1 * var(--mm)) rgba(150, 195, 255, .3) !important }
+/* lights off in 2003: the backlit LCD washes the bezel around it in cool light */
+.y2k .desk-hero:not(.lit) .macbook .display { box-shadow: 0 0 0 calc(.8 * var(--mm)) #3a4048, 0 0 calc(3 * var(--mm)) calc(1.2 * var(--mm)) rgba(190, 220, 255, .55), 0 0 calc(12 * var(--mm)) calc(4 * var(--mm)) rgba(120, 175, 255, .38), 0 0 calc(26 * var(--mm)) calc(6 * var(--mm)) rgba(90, 150, 255, .16) !important }
+.y2k .desk-hero:not(.lit) .macbook .lid { background: radial-gradient(ellipse 62% 58% at 50% 47%, rgba(120, 170, 240, .22), transparent 75%) padding-box, linear-gradient(180deg, #1b1c1d, #151617) padding-box, linear-gradient(90deg, #0d2433, #143a55 50%, #0d2433) border-box }
+.y2k .desk-hero:not(.lit) .macbook .lid::before { opacity: .3 }
+
+/* sound toggle */
+.sound-btn { display: inline-grid; place-items: center; padding: 0 10px }
+.sound-btn svg { width: 18px; height: 18px }
+.sound-btn .s-on { display: none } .sound-btn[aria-pressed="true"] .s-on { display: inline } .sound-btn[aria-pressed="true"] .s-off { display: none }
+.sound-btn[aria-pressed="true"] { color: var(--accent); opacity: 1 }
+/* iPod wheel: it's a real control now */
+.o.ipod .ip-wheel, .o.ipod .ip-center, .o.ipod [data-ipk] { cursor: pointer }
+.o.ipod .ip-wheel { touch-action: none }
+.o.ipod .ip-center.down, .o.ipod [data-ipk].down { fill: #e6e6e4 }

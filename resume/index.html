@@ -48,6 +48,13 @@
 </head>
 <body>
 <script>if (/embed=1/.test(location.search)) document.body.classList.add('embed')</script>
+<script>
+/* inside the laptop's screen, samdyatt.com opens the site one level deeper; each level gets its own address so browsers don't stop the recursion */
+if (/embed=1/.test(location.search)) addEventListener('DOMContentLoaded', () => {
+  const n = (parseInt(new URLSearchParams(location.search).get('nest'), 10) || 0) + 1;
+  document.querySelectorAll('a[href="https://samdyatt.com"], a[href="/"]').forEach((a) => { a.href = '/?nest=' + n; a.removeAttribute('target') });
+});
+</script>
 <main class="page">
   <a class="back" href="/">← samdyatt.com</a><a class="dl" href="/sam-dyatt-resume.pdf" download>Download PDF</a>
   <header>
@@ -83,7 +90,7 @@
 
   <h2>Projects</h2>
   <div class="job"><div class="job-head"><b>The Guide to Everything</b><span>2026 · iPhone</span></div><ul><li>Wikipedia reader that retells each article in one dry voice. Swift and SwiftUI, built for the iPhone Duo's two screens, on the App Store.</li></ul></div>
-  <div class="job"><div class="job-head"><b>Tinsel</b><span>2026 · Mac</span></div><ul><li>Holiday lights and snow for the Mac desktop. Swift, notarized direct download with its own updater, plus a sandboxed Mac App Store build.</li></ul></div>
+  <div class="job"><div class="job-head"><b>Tinsel</b><span>2026 · Mac + Windows</span></div><ul><li>Holiday lights and snow for Mac and Windows desktops. Swift with a notarized download, its own updater and an App Store build; C# (.NET) in the Microsoft Store.</li></ul></div>
   <div class="job"><div class="job-head"><b>Veritas Village</b><span>2026 · web + iPhone</span></div><ul><li>Public site and family portal for a homeschool co-op: enrollment, Stripe dues, e-signatures, messaging and push notifications. React, Supabase, Postgres, Cloudflare.</li></ul></div>
 
   <h2>Skills</h2>
@@ -91,7 +98,7 @@
     <p><b>Systems</b> Microsoft 365, Entra ID, Intune, Autopilot, SharePoint, Windows Server, AWS WorkSpaces</p>
     <p><b>Apple</b> Apple Business Manager, Jamf, zero-touch deployment, Mac and iOS support</p>
     <p><b>Security</b> Conditional Access, Duo, Fortinet, SonicWall, Meraki</p>
-    <p><b>Code</b> PowerShell, Python, SQL, KQL, JavaScript, Swift, SwiftUI, React, Supabase</p>
+    <p><b>Code</b> PowerShell, Python, SQL, KQL, JavaScript, Swift, SwiftUI, C#, React, Supabase</p>
     <p><b>Tools</b> ConnectWise Automate and Manage, IT Glue, Zendesk, iManage</p>
     <p><b>People</b> training, documentation, explaining things plainly</p>
   </div>

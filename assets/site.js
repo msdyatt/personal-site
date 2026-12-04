@@ -8,6 +8,33 @@
   const CAL = 'https://cal.com/sam.dyatt';
   const SVG = 'http://www.w3.org/2000/svg';
 
+
+  /* ---------- sound: off by default, every sound synthesized here (no files) ---------- */
+  const SFX = (() => {
+    let ctx = null, on = false;
+    try { on = localStorage.getItem('sound') === 'on' } catch {}
+    const ac = () => { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C() } if (ctx.state === 'suspended') ctx.resume(); return ctx };
+    const noise = (c, dur) => { const b = c.createBuffer(1, Math.max(1, c.sampleRate * dur | 0), c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = c.createBufferSource(); s.buffer = b; return s };
+    const env = (c, g, t, a, peak, dec) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec) };
+    const S = {
+      tick(c, t) { const o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.value = 2600; env(c, g, t, .001, .08, .012); o.connect(g).connect(c.destination); o.start(t); o.stop(t + .03) },
+      key(c, t) { const n = noise(c, .03), f = c.createBiquadFilter(), g = c.createGain(); f.type = 'bandpass'; f.frequency.value = 3200; f.Q.value = 1.2; env(c, g, t, .001, .18, .025); n.connect(f).connect(g).connect(c.destination); n.start(t) },
+      lamp(c, t) { [0, .09].forEach((dt, i) => { const n = noise(c, .04), f = c.createBiquadFilter(), g = c.createGain(); f.type = 'bandpass'; f.frequency.value = i ? 2400 : 1700; f.Q.value = 2; env(c, g, t + dt, .001, .5, .03); n.connect(f).connect(g).connect(c.destination); n.start(t + dt); const o = c.createOscillator(), og = c.createGain(); o.frequency.value = 95; env(c, og, t + dt, .002, .25, .05); o.connect(og).connect(c.destination); o.start(t + dt); o.stop(t + dt + .1) }) },
+      chime(c, t) { const out = c.createGain(); out.gain.value = .16; out.connect(c.destination); [130.81, 196, 261.63, 329.63, 392, 587.33].forEach((fq, i) => { const o = c.createOscillator(), g = c.createGain(); o.type = i % 2 ? 'triangle' : 'sine'; o.frequency.value = fq; o.detune.value = (i - 2.5) * 3; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.5, t + .04); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6); o.connect(g).connect(out); o.start(t); o.stop(t + 2.7) }) },
+      tardis(c, t) {
+        const out = c.createGain(); out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(.22, t + .25); out.gain.setValueAtTime(.22, t + 1.5); out.gain.exponentialRampToValueAtTime(0.0001, t + 2.1); out.connect(c.destination);
+        const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 7; f.connect(out);
+        const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(70, t);
+        for (let k = 0; k < 4; k++) { const s = t + k * .5; f.frequency.setValueAtTime(320, s); f.frequency.exponentialRampToValueAtTime(1500, s + .3); f.frequency.exponentialRampToValueAtTime(320, s + .5); o.frequency.setValueAtTime(70, s); o.frequency.linearRampToValueAtTime(88, s + .3); o.frequency.linearRampToValueAtTime(70, s + .5) }
+        const n = noise(c, 2.1), ng = c.createGain(); ng.gain.value = .35; n.connect(ng).connect(f); o.connect(f); o.start(t); o.stop(t + 2.1); n.start(t);
+      }
+    };
+    const play = (name) => { if (!on) return; const c = ac(); if (c && S[name]) S[name](c, c.currentTime + .01) };
+    const set = (v) => { on = v; try { localStorage.setItem('sound', v ? 'on' : 'off') } catch {} const b = document.getElementById('soundbtn'); if (b) { b.setAttribute('aria-pressed', String(v)); b.setAttribute('aria-label', v ? 'Turn sound off' : 'Turn sound on'); b.title = v ? 'Sound is on' : 'Sound is off' } if (v) { ac(); play('tick') } };
+    return { play, set, get on() { return on } };
+  })();
+  (() => { const b = document.getElementById('soundbtn'); if (b && SFX.on) { b.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-label', 'Turn sound off'); b.title = 'Sound is on' } })();
+  document.getElementById('soundbtn')?.addEventListener('click', () => SFX.set(!SFX.on));
   /* ---------- header ---------- */
   const header = $('.site-header'), hero = $('.desk-hero'), desk = $('#desk'), scroller = $('#desk-scroll');
   if (header && hero && 'IntersectionObserver' in window) {
@@ -37,7 +64,9 @@
     lightSwitch?.setAttribute('aria-label', on ? 'Turn the desk lights off' : 'Turn the desk lights on');
     return on;
   };
+  let pointerSeen = false;
   const moveLamp = (e) => {
+    pointerSeen = true;
     const r = desk.getBoundingClientRect();
     desk.style.setProperty('--x', (e.clientX - r.left) + 'px');
     desk.style.setProperty('--y', (e.clientY - r.top) + 'px');
@@ -48,10 +77,11 @@
   const showSwitchNote = (on) => { const n = $('.switch-note'); if (!n) return; n.textContent = on ? 'lights on' : (touch ? 'lamp on. drag to look around' : 'lamp on. move your mouse'); n.classList.add('show'); clearTimeout(noteT); noteT = setTimeout(() => n.classList.remove('show'), 2200) };
   lightSwitch?.addEventListener('click', () => {
     const on = setLit(!hero.classList.contains('lit'));
-    if (!on) setLamp(narrow() ? 166 : 700, narrow() ? 640 : 300);
+    SFX.play('lamp');
+    if (!on && !pointerSeen) setLamp(narrow() ? 166 : 420, narrow() ? 300 : 330);
     showSwitchNote(on);
   });
-  setLamp(700, 300);
+  setLamp(narrow() ? 166 : 420, narrow() ? 300 : 330);
   // lights start on, unless the visitor's device is in dark mode
   setLit(reduce || !matchMedia('(prefers-color-scheme: dark)').matches);
 
@@ -164,7 +194,7 @@
     el('ellipse', { cx: -18, cy: -22, rx: 16, ry: 8, fill: 'rgba(255,255,255,.45)', transform: 'rotate(-35 -18 -22)' }, g);
   };
   const SEASONS = {
-    winter: ['lights', drawLights, 'Holiday lights for your Mac: bulbs along the menu bar and Dock, snow that settles on your windows, and lights that dance to your music. These ones are still unplugged.'],
+    winter: ['lights', drawLights, 'Holiday lights for your Mac or PC: bulbs along the menu bar and Dock (or the Windows taskbar), snow that settles on your windows, and lights that dance to your music. These ones are still unplugged.'],
     fall: ['leaves', drawLeaves, 'Tinsel is a holiday app, so this time of year the desk gets a pile of leaves instead. Click the pile again to kick it.'],
     spring: ['rain', drawRain, 'Too early for holiday lights, so the desk is catching rain. Tinsel\'s weather mode does something similar on your Mac.'],
     summer: ['ball', drawBall, 'No holiday lights in July. Have a beach ball instead. Click it.']
@@ -228,6 +258,11 @@
     mini: ['Interests', 'A wizard I printed', 'I run tabletop games, write adventures and 3D-print the miniatures. She has better stats than I do.', null],
     hire: ['Work with me', "Let's talk", 'Apps, AI workshops, or IT help for small teams. The first 20-minute call is free.', ['Book a call ↗', CAL]],
     bottle: ['On the desk', 'Owala FreeSip', "Teal and lime, 32 oz. I don't drink coffee, so this bottle does a lot of the work.", null],
+    tardis: ['On the desk', 'TARDIS', "A little blue box that's bigger on the inside.", null],
+    ipod: ['App · 2003 edition', 'The Guide to Everything', 'In 2003 it would have been a stack of text files in the iPod\'s Notes folder. Today it\'s Wikipedia retold in one dry voice, built for the iPhone Duo and free on the App Store.', ['Get it on the App Store ↗', 'https://apps.apple.com/app/id6820850006']],
+    tinsel03: ['App · 2003 edition', 'Tinsel', 'Holiday lights and snow for your desktop. In 2003 it would have come on a burned CD. Now it\'s a free download for Mac, and on the Microsoft Store for Windows.', ['gettinsel.app ↗', 'https://gettinsel.app']],
+    nalgene: ['2003 · on the desk', 'Nalgene', 'The Owala\'s ancestor. 32 oz, covered in stickers, never once dishwasher safe.', null],
+    cd: ['2003 · on the desk', "mix '03", 'Burned in iTunes 4, labeled in Sharpie, and already scratched from living on the passenger seat.', null],
     note: ['A note on the desk', 'psst', 'This site has a terminal. Press ~ on your keyboard, or tap the >_ button up top, then type help.', null]
   };
   const info = $('.info');
@@ -238,18 +273,44 @@
     if (link) { a.textContent = link[0]; a.href = link[1]; a.target = link[1].startsWith('http') ? '_blank' : ''; a.rel = 'noopener'; a.hidden = false } else a.hidden = true;
     info.classList.add('show');
   };
+  /* the TARDIS: a trip to 2003 and back. white iBook, Panther, an iPod, a mix CD */
+  let y2k = document.documentElement.classList.contains('y2k'), ttBusy = false;
+  const timeTravel = (o = $('.o.tardis')) => {
+    if (ttBusy) return;
+    const go = !y2k, root = document.documentElement, d = $('#display');
+    const land = () => {
+      y2k = go; root.classList.toggle('y2k', go);
+      try { sessionStorage.setItem('era', go ? '2003' : 'now') } catch {}
+      if (typeof setYear === 'function') setYear();
+      if (d) { d.classList.remove('booting'); if (go) { void d.offsetWidth; d.classList.add('booting'); setTimeout(() => SFX.play('chime'), 350) } }
+      showInfo(go ? 'TARDIS · destination 2003' : 'TARDIS · destination today', go ? "It's 2003" : 'Back in 2026',
+        go ? 'A Blueberry iBook running Panther, The Guide on an iPod, Tinsel on a burned CD, and the whole site as it would have looked. Everything still links where it should. Click the TARDIS to come home.' : 'Everything is back where it was. The TARDIS will take you to 2003 again whenever you like.', null);
+    };
+    if (reduce) return land();
+    ttBusy = true; SFX.play('tardis');
+    o?.classList.remove('vworp'); void o?.offsetWidth; o?.classList.add('vworp');
+    const dir = go ? 'rtl' : 'ltr';
+    const c = document.createElement('div');
+    c.className = 'tt-curtain ' + dir; c.setAttribute('aria-hidden', 'true');
+    c.innerHTML = '<div class="tt-vortex"></div><svg class="tt-box" viewBox="-6 -8 76 132"><use href="#tardis"/></svg>';
+    document.body.append(c);
+    setTimeout(land, 820);
+    setTimeout(() => { c.remove(); ttBusy = false }, 1750);
+  };
   const activate = (o) => {
     const k = o.dataset.k;
     if (k === 'dice') return showInfo('d20', 'Roll for a fact', roll(), null);
     if (k === 'note') openTerm();
+    if (k === 'veritas') return openNotebook();
     if (k === 'sd') o.classList.toggle('eject');
+    if (k === 'tardis') return timeTravel(o);
     if (k === 'tinsel') {
       const shown = info.classList.contains('show') && $('h3', info).textContent === 'Tinsel';
       if (shown) {
                 if (season === 'fall') o.classList.toggle('scatter');
         if (season === 'summer') { o.classList.remove('bounce'); void o.offsetWidth; o.classList.add('bounce') }
       }
-      return showInfo('App · Mac', 'Tinsel', SEASONS[season][2], ['gettinsel.app ↗', 'https://gettinsel.app']);
+      return showInfo('App · Mac + Windows', 'Tinsel', SEASONS[season][2], ['gettinsel.app ↗', 'https://gettinsel.app']);
     }
     showInfo(...K[k]);
   };
@@ -260,6 +321,65 @@
   $('.info .x')?.addEventListener('click', () => info.classList.remove('show'));
   addEventListener('keydown', (e) => { if (e.key === 'Escape') info?.classList.remove('show') });
 
+
+  /* ---------- 2003 iPod: the click wheel scrolls the Notes, the centre button opens one, MENU goes back ---------- */
+  (() => {
+    const pod = $('.o.ipod'); if (!pod) return;
+    const svgEl = $('svg', pod), list = $('.ip-list', pod), title = $('.ip-title', pod), wheel = $('.ip-wheel', pod);
+    if (!list || !wheel) return;
+    const NOTES = [
+      ['Octopus', ['Three hearts, blue blood,', 'and eight arms that each', 'think for themselves.', 'Mostly harmless.']],
+      ['Tokyo', ['Thirty-seven million', 'people. The trains leave', 'on time. You will not.']],
+      ['Towels', ['The single most useful', 'thing a traveller can', 'carry. Bring one.']],
+      ['Tea', ['Leaves in hot water.', 'Empires were built on it.', 'Milk is a matter of', 'some controversy.']],
+      ['Everything else', ['Too much for an iPod.', 'The full Guide is on', 'the iPhone now. Press', 'the centre button.']]
+    ];
+    let sel = 0, open = -1;
+    const el = (tag, attrs, txt) => { const n = document.createElementNS(SVG, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (txt != null) n.textContent = txt; return n };
+    const draw = () => {
+      list.replaceChildren();
+      if (open < 0) {
+        title.textContent = 'The Guide';
+        NOTES.forEach(([name], i) => {
+          const y = 15.4 + i * 5.2, on = i === sel;
+          if (on) list.append(el('rect', { x: 8.5, y, width: 45, height: 5, fill: '#26302d' }));
+          list.append(el('text', { x: 11, y: y + 3.7, 'font-size': 3.3, fill: on ? '#cfd9d6' : '#26302d' }, name));
+          if (i < NOTES.length - 1) list.append(el('text', { x: 51, y: y + 3.7, 'font-size': 3.3, 'text-anchor': 'end', fill: on ? '#cfd9d6' : '#26302d' }, '\u203A'));
+        });
+      } else {
+        title.textContent = NOTES[open][0];
+        NOTES[open][1].forEach((line, i) => list.append(el('text', { x: 10.5, y: 19.6 + i * 4.6, 'font-size': 2.9, fill: '#26302d' }, line)));
+      }
+    };
+    const move = (d) => { if (open >= 0) return; const n = Math.max(0, Math.min(NOTES.length - 1, sel + d)); if (n !== sel) { sel = n; draw(); SFX.play('tick') } };
+    const press = () => { SFX.play('tick'); if (open >= 0) { if (open === NOTES.length - 1) return showInfo(...K.ipod); return } open = sel; draw() };
+    const back = () => { SFX.play('tick'); if (open >= 0) { open = -1; draw() } };
+    const flash = (n) => { n.classList.add('down'); setTimeout(() => n.classList.remove('down'), 140) };
+    // the wheel: drag round it; ~26 degrees per step, clockwise goes down
+    let last = null, acc = 0;
+    const ang = (e) => { const r = wheel.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI };
+    wheel.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); last = ang(e); acc = 0; try { wheel.setPointerCapture(e.pointerId) } catch {} });
+    wheel.addEventListener('pointermove', (e) => { if (last == null) return; const a = ang(e); let d = a - last; if (d > 180) d -= 360; if (d < -180) d += 360; last = a; acc += d; while (Math.abs(acc) >= 26) { const s = Math.sign(acc); move(s); acc -= s * 26 } });
+    const end = () => { last = null };
+    wheel.addEventListener('pointerup', end); wheel.addEventListener('pointercancel', end);
+    // mouse wheel / trackpad scroll over the click wheel works too
+    let wacc = 0;
+    wheel.addEventListener('wheel', (e) => { e.preventDefault(); wacc += e.deltaY; while (Math.abs(wacc) >= 40) { const s = Math.sign(wacc); move(s); wacc -= s * 40 } }, { passive: false });
+    svgEl.addEventListener('click', (e) => {
+      const t = e.target;
+      if (t.closest('.ip-center')) { e.stopPropagation(); flash(t); press() }
+      else if (t.closest('.ip-wheel')) e.stopPropagation();
+      else if (t.closest('[data-ipk]')) { e.stopPropagation(); flash(t); const k = t.dataset.ipk; if (k === 'menu') back(); if (k === 'prev') move(-1); if (k === 'next') move(1); if (k === 'play') press() }
+    });
+    pod.addEventListener('keydown', (e) => {
+      if (/^Arrow|^Backspace$/.test(e.key)) e.stopPropagation();
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); e.key === 'ArrowDown' ? move(1) : press() }
+      if (e.key === 'ArrowUp') { e.preventDefault(); move(-1) }
+      if (e.key === 'ArrowLeft' || e.key === 'Backspace') { e.preventDefault(); back() }
+    });
+    pod.setAttribute('aria-label', 'iPod with The Guide in Notes. Turn the click wheel or use the arrow keys to browse.');
+    draw();
+  })();
   /* ---------- the laptop's desktop: windows, icons and tinsel.app ---------- */
   const heroWin = $('#herowin'), resumeWin = $('#resumewin'), disp = $('#display');
   const closeWin = (w) => { w.classList.add('min'); setTimeout(() => { if (w !== heroWin) w.hidden = true }, 320) };
@@ -289,6 +409,46 @@
     if (what === 'tinsel') setXmas(!disp.classList.contains('xmas-on'));
   }));
 
+  try { localStorage.removeItem('sd-vault') } catch {}
+  /* ---------- drag the SD card logo into the laptop and it mounts ---------- */
+  const sdWin = $('#sdwin'), sdVol = $('#sdvol'), logoEl = $('.site-header .logo');
+  if (sdVol) $('.desk-icons')?.prepend(sdVol);
+  const mountSD = () => { if (sdVol.hidden) { sdVol.hidden = false; FX.toast('SAM DYATT mounted') } openWin(sdWin) };
+  sdVol?.addEventListener('click', () => openWin(sdWin));
+  sdWin?.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sd]'); if (!b) return;
+    if (b.dataset.sd === 'resume') { loadResume(); openWin(resumeWin) }
+    if (b.dataset.sd === 'veritas') openNotebook();
+  });
+  if (logoEl) {
+    let drag = null, ghost = null, moved = false;
+    const lap = () => $('.macbook');
+    const overLap = (x, y) => { const r = lap()?.getBoundingClientRect(); return r && x > r.left && x < r.right && y > r.top && y < r.bottom };
+    logoEl.addEventListener('pointerdown', (e) => { if (e.button) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; moved = false });
+    addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+      if (!moved) { moved = true; document.documentElement.classList.add('sd-dragging'); getSelection()?.removeAllRanges(); ghost = document.createElement('div'); ghost.className = 'sd-ghost'; ghost.innerHTML = '<svg viewBox="0 0 80 100"><use href="#sdlogo"/></svg>'; document.body.append(ghost); try { logoEl.setPointerCapture(drag.id) } catch {} }
+      ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px';
+      const o = overLap(e.clientX, e.clientY); ghost.classList.toggle('over', o); lap()?.classList.toggle('sd-target', o);
+    });
+    const drop = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag = null; lap()?.classList.remove('sd-target'); document.documentElement.classList.remove('sd-dragging');
+      if (!moved) return;
+      const g = ghost; ghost = null;
+      if (overLap(e.clientX, e.clientY)) {
+        const r = lap().getBoundingClientRect();
+        g.classList.add('in'); g.style.left = r.left + 'px'; g.style.top = (r.top + r.height * .7) + 'px';
+        setTimeout(() => { g.remove(); mountSD() }, 650);
+      } else g.remove();
+    };
+    addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+    logoEl.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false } });
+    logoEl.addEventListener('dragstart', (e) => e.preventDefault());
+  }
+
+
   /* ---------- the Dock ---------- */
   const safariWin = $('#safariwin'), fan = $('#stackfan');
   const bounce = (b) => { b.classList.remove('bounce'); void b.offsetWidth; b.classList.add('bounce') };
@@ -297,10 +457,12 @@
     if (what !== 'stack') fan.hidden = true;
     if (what === 'finder') { closeWin(heroWin); closeWin(resumeWin); closeWin(safariWin); FX.toast('Finder: hero.txt, resume.doc, tinsel.app') }
     if (what === 'safari') {
-      window.open('https://www.linkedin.com/in/sam-dyatt', '_blank', 'noopener');
       bounce(b); openWin(safariWin);
     }
     if (what === 'stack') fan.hidden = !fan.hidden;
+    if (what === 'mail') location.href = 'mailto:sam@samdyatt.com';
+    if (what === 'ical') { bounce(b); window.open(CAL, '_blank', 'noopener') }
+    if (what === 'terminal') openTerm();
     if (what === 'trash') FX.toast('The Trash is empty. Nothing on this desk gets thrown away.');
   }));
   $$('[data-fan]').forEach((b) => b.addEventListener('click', () => {
@@ -357,7 +519,7 @@
     u: () => notif('Messages · Sam', 'u up? want to build something?'),
     n: () => showFx(h('<div class="rainbow"></div>'), 2300),
     j: () => $$('.o').forEach((o, i) => setTimeout(() => { o.classList.remove('hop'); void o.offsetWidth; o.classList.add('hop') }, i * 40)),
-    e: () => { const sd = $('.o.sd'); sd?.classList.toggle('eject'); FX.toast(sd?.classList.contains('eject') ? 'ejecting SAM DYATT…' : 'SAM DYATT mounted') },
+    e: () => { if (sdVol && !sdVol.hidden) { sdVol.hidden = true; sdWin.hidden = true; FX.toast('SAM DYATT ejected. drag the logo back in any time') } else FX.toast('nothing to eject. try dragging the SD card logo onto the laptop') },
     x: () => { closeWin(heroWin); closeWin(resumeWin); clearFx() },
     tab: () => { if (!resumeWin.hidden && !resumeWin.classList.contains('min')) { closeWin(resumeWin); openWin(heroWin) } else { loadResume(); openWin(resumeWin) } },
     'caps lock': () => disp.classList.toggle('caps'), shift: () => disp.classList.toggle('caps'),
@@ -381,6 +543,7 @@
   };
   Object.assign(KEYS, KEYS2);
   function pressKey(k, g, ev) {
+    SFX.play('key');
     if (k === 'updown' && g && ev) { const r = g.getBoundingClientRect(); k = ev.clientY < r.top + r.height / 2 ? 'up' : 'down' }
     if (g) { g.classList.add('down'); setTimeout(() => g.classList.remove('down'), 140) }
     castKey({ space: '␣', left: '←', right: '→', up: '↑', down: '↓', return: '⏎', delete: '⌫', tab: '⇥', shift: '⇧', command: '⌘', option: '⌥', control: '⌃', 'caps lock': '⇪', power: '⏻' }[k] || k);
@@ -390,7 +553,8 @@
   /* ---------- AirDrop the résumé ---------- */
   const airdrop = $('#airdrop'), adDevice = $('#ad-device');
   const frame = $('.doc-frame');
-  const loadResume = () => { if (frame && !frame.src) frame.src = frame.dataset.src };
+  const NEST = parseInt(new URLSearchParams(location.search).get('nest'), 10) || 0;
+  const loadResume = () => { if (frame && !frame.src) frame.src = frame.dataset.src + '&nest=' + NEST };
   $('#share')?.addEventListener('click', () => { airdrop.hidden = false; airdrop.classList.remove('sending', 'sent'); $('.ad-status').textContent = 'Tap to receive' });
   $('#ad-cancel')?.addEventListener('click', () => (airdrop.hidden = true));
   adDevice?.addEventListener('click', () => {
@@ -447,6 +611,16 @@
   duoEl?.addEventListener('click', () => setFold(!duoEl.classList.contains('folded')));
   const openGuide = () => setFold(false);
 
+  /* ---------- the Veritas notebook opens ---------- */
+  const nbOpen = $('#nbopen'), nbClosed = $('.o.notebook');
+  const nbScrim = document.createElement('div'); nbScrim.className = 'nb-scrim'; nbScrim.hidden = true;
+  if (nbOpen) document.body.append(nbScrim, nbOpen);
+  function openNotebook() { info?.classList.remove('show'); nbClosed?.classList.add('lifted'); nbScrim.hidden = false; nbOpen.hidden = false }
+  const closeNotebook = () => { nbOpen.hidden = true; nbScrim.hidden = true; nbClosed?.classList.remove('lifted') };
+  nbScrim.addEventListener('click', () => closeNotebook());
+  nbOpen?.addEventListener('click', (e) => { if (!e.target.closest('a')) closeNotebook() });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && nbOpen && !nbOpen.hidden) closeNotebook() });
+
   /* ---------- headline word ---------- */
   const words = ['fix', 'teach', 'debug', 'ship', 'print', 'untangle'];
   let wi = 0;
@@ -469,7 +643,7 @@
   function closeTerm() { term.classList.remove('open'); $$('[data-term]').forEach((b) => b.setAttribute('aria-expanded', 'false')) }
   const projects = {
     guide: ['the-guide', 'iPhone app. Wikipedia, retold by someone with opinions.', 'https://guidetoeverything.app'],
-    tinsel: ['tinsel', 'Mac app. Holiday lights and snow for your desktop.', 'https://gettinsel.app'],
+    tinsel: ['tinsel', 'Mac and Windows app. Holiday lights and snow for your desktop.', 'https://gettinsel.app'],
     veritas: ['veritas-village', 'Web + iPhone portal for a homeschool co-op.', 'https://veritasvillage.org'],
     hotdogs: ['hot-dogs-or-legs', 'A guessing game. You know the one.', 'https://msdyatt.github.io/hot-dogs-or-legs/'],
     musevita: ['muse-vita', 'PlayStation Vita client for Meta Muse (prototype).', 'https://github.com/msdyatt/MuseVita']
@@ -507,10 +681,11 @@ security  conditional access · duo · fortinet · sonicwall · meraki
 code      powershell · python · sql · kql · swift · swiftui · react · supabase
 people    training · documentation · explaining things plainly`,
     certs: () => 'Apple Certified Mac & iOS Technician · Apple Certified Support Professional · Fortinet Certified Professional · Duo Device Trust · CompTIA A+',
-    lights: (a) => { const want = a[0] ? a[0] === 'on' : !hero.classList.contains('lit'); setLit(want); if (!want) setLamp(700, 300); return want ? 'click. lights on.' : 'click. back to the lamp.' },
+    lights: (a) => { const want = a[0] ? a[0] === 'on' : !hero.classList.contains('lit'); setLit(want); SFX.play('lamp'); if (!want && !pointerSeen) setLamp(narrow() ? 166 : 420, narrow() ? 300 : 330); return want ? 'click. lights on.' : 'click. back to the lamp.' },
     season: (a) => setSeason((a[0] || '').toLowerCase()) ? `the desk is now set for ${season}.` : 'usage: season winter | spring | summer | fall',
     roll: () => roll(),
     tinsel: () => setXmas(!disp.classList.contains('xmas-on')) ? 'tinsel.app is running. look at the laptop screen.' : 'tinsel.app quit.',
+    tardis: () => { const going = !document.documentElement.classList.contains('y2k'); timeTravel(); return going ? 'vworp vworp. destination: 2003.' : 'vworp vworp. home again.' },
     theme: (a) => { const t = a[0]; if (t !== 'dark' && t !== 'light') return 'usage: theme dark | theme light'; document.documentElement.dataset.theme = t; try { localStorage.setItem('theme', t) } catch {} ; return `theme set to ${t}.` },
     hire: () => { window.open(CAL, '_blank', 'noopener'); return `opening ${link('cal.com/sam.dyatt', CAL)}…` },
     contact: () => `email     ${link('sam@samdyatt.com', 'mailto:sam@samdyatt.com')}
@@ -592,5 +767,6 @@ github    ${link('github.com/msdyatt', 'https://github.com/msdyatt')}`,
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: .12 });
     $$('.reveal').forEach((n) => io.observe(n));
   } else $$('.reveal').forEach((n) => n.classList.add('in'));
-  $$('[data-year]').forEach((n) => (n.textContent = new Date().getFullYear()));
+  var setYear = () => $$('[data-year]').forEach((n) => (n.textContent = document.documentElement.classList.contains('y2k') ? 2003 : new Date().getFullYear()));
+  setYear();
 })();
